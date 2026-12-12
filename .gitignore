@@ -1,0 +1,12 @@
+# 每次 cycle 都会重写、且内容带服务器时间的生成物
+docs/orchestration/board.html
+
+# 由 memory 目录派生的索引，随对话记录变化
+docs/orchestration/memory_index.json
+
+# macOS 目录垃圾
+.DS_Store
+
+# 故意不忽略：*.pyc 与 assets/__pycache__/
+# 原因：工具链源码（orchestrator / check_taskcard / watch / serve_board / toolkit）
+# 在 2026-12-11 之后丢失，字节码是唯一可执行副本。忽略掉就没有第二次机会。
