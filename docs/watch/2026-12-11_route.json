@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-11",
+ "envelope": "已签（Tom）· 有效至 2027-03-31",
+ "envelope_ok": true,
+ "counts": {
+  "L-A": 0,
+  "L-B": 0,
+  "L-C": 5
+ },
+ "actions": [],
+ "drift": []
+}

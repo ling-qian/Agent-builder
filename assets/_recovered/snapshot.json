@@ -1,0 +1,1033 @@
+{
+ "date": "2026-12-11",
+ "generated_at": "2026-12-11 21:25",
+ "server_time": 1796995526.178,
+ "stall_days": 2,
+ "kpi": {
+  "working": 0,
+  "stalled": 0,
+  "held_cards": 5,
+  "held_people": 5,
+  "idle": 7,
+  "done": 3,
+  "need_human": 0,
+  "landed": 5,
+  "outputs": 5
+ },
+ "rows": [
+  {
+   "code": "CS",
+   "status": "blocked",
+   "frag": {
+    "badge": "<span class=\"badge b-blocked\"><i></i>被卡</span>",
+    "chips": "<span class=\"chip\">TC-20261211-005</span><span class=\"chip\">TC-20261215-001</span>",
+    "blocker": "<span class=\"blank\">—</span>",
+    "pct": "<span class=\"num full\">1/1</span>",
+    "next": "等下一轮 cycle"
+   },
+   "title": "客服应答 Agent",
+   "tier": "执行层",
+   "desc": "客服应答 Agent",
+   "last_touch": 1796994107.98,
+   "heartbeat": "warm",
+   "hb": "● 23 分钟前有产出",
+   "waiting_on": [],
+   "blocking": [
+    "DATA"
+   ],
+   "next": "等下一轮 cycle",
+   "cards": [
+    {
+     "id": "TC-20261211-005",
+     "state": "closed",
+     "date": "2026-12-11",
+     "goal": "100 条工单的问题分类体系，供 D06 双人独立分类并算一致率",
+     "why": "内部产出：验收即关闭",
+     "stall_days": 0,
+     "landed": 1,
+     "outputs": 1,
+     "is_gate": false,
+     "blockers": [],
+     "files": [
+      {
+       "path": "docs/diag/工单问题分类体系_v0.1.md",
+       "exists": true,
+       "size": 12820,
+       "mtime": 1796994107.98,
+       "mtime_iso": "2026-12-11 21:01:47",
+       "changed": true
+      }
+     ],
+     "history": [
+      {
+       "date": "2026-12-11",
+       "state": "dispatched",
+       "why": "派发 TC-20261211-005.md"
+      },
+      {
+       "date": "2026-12-11",
+       "state": "verified",
+       "why": "验收通过"
+      },
+      {
+       "date": "2026-12-11",
+       "state": "accepted",
+       "why": "机器验收完成，可解锁下游"
+      },
+      {
+       "date": "2026-12-11",
+       "state": "closed",
+       "why": "内部产出：验收即关闭"
+      }
+     ]
+    },
+    {
+     "id": "TC-20261215-001",
+     "state": "blocked",
+     "date": "2026-12-15",
+     "goal": "交付客服问答（B 流）诊断表 v1.0 + 100 条工单问题分布表",
+     "why": "未到执行日 2026-12-15",
+     "stall_days": null,
+     "landed": null,
+     "outputs": 1,
+     "is_gate": true,
+     "blockers": [],
+     "files": [
+      {
+       "path": "docs/diag/诊断表_B_客服问答_v1.0.md",
+       "exists": false,
+       "size": 0,
+       "mtime": null,
+       "mtime_iso": null,
+       "changed": false
+      }
+     ],
+     "history": [
+      {
+       "date": "2026-12-11",
+       "state": "blocked",
+       "why": "签字人未落实: '（待填：客服负责人姓名）'"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "DATA",
+   "status": "blocked",
+   "frag": {
+    "badge": "<span class=\"badge b-blocked\"><i></i>被卡</span>",
+    "chips": "<span class=\"chip\">TC-20261211-002</span><span class=\"chip\">TC-20261217-001</span>",
+    "blocker": "<b>OPS、CS、AP</b>：TC-20261214-001、TC-20261215-001、TC-20261216-001 未验收",
+    "pct": "<span class=\"num full\">1/1</span>",
+    "next": "等上游 → 可派发（12-11）"
+   },
+   "title": "数据复算 Agent",
+   "tier": "执行层",
+   "desc": "数据复算 Agent",
+   "last_touch": 1796994310.854,
+   "heartbeat": "warm",
+   "hb": "● 20 分钟前有产出",
+   "waiting_on": [
+    "AP",
+    "CS",
+    "OPS"
+   ],
+   "blocking": [
+    "CTO"
+   ],
+   "next": "等上游 → 可派发（12-11）",
+   "cards": [
+    {
+     "id": "TC-20261211-002",
+     "state": "closed",
+     "date": "2026-12-11",
+     "goal": "三条工作流的数据提取清单，业务方拿到就能导，不需要二次解释",
+     "why": "内部产出：验收即关闭",
+     "stall_days": 0,
+     "landed": 1,
+     "outputs": 1,
+     "is_gate": false,
+     "blockers": [],
+     "files": [
+      {
+       "path": "docs/diag/数据提取清单_v0.1.md",
+       "exists": true,
+       "size": 13885,
+       "mtime": 1796994310.854,
+       "mtime_iso": "2026-12-11 21:05:10",
+       "changed": true
+      }
+     ],
+     "history": [
+      {
+       "date": "2026-12-11",
+       "state": "dispatched",
+       "why": "派发 TC-20261211-002.md"
+      },
+      {
+       "date": "2026-12-11",
+       "state": "verified",
+       "why": "验收通过"
+      },
+      {
+       "date": "2026-12-11",
+       "state": "accepted",
+       "why": "机器验收完成，可解锁下游"
+      },
+      {
+       "date": "2026-12-11",
+       "state": "closed",
+       "why": "内部产出：验收即关闭"
+      }
+     ]
+    },
+    {
+     "id": "TC-20261217-001",
+     "state": "blocked",
+     "date": "2026-12-17",
+     "goal": "三条流基线采样回填，产出可复算的基线表 v1.0 与不做什么清单",
+     "why": "依赖未交付：TC-20261214-001, TC-20261215-001, TC-20261216-001",
+     "stall_days": null,
+     "landed": null,
+     "outputs": 2,
+     "is_gate": true,
+     "blockers": [
+      {
+       "card": "TC-20261217-001",
+       "kind": "dep",
+       "who": "OPS、CS、AP",
+       "what": "TC-20261214-001、TC-20261215-001、TC-20261216-001 未验收",
+       "due": "—",
+       "by_machine": false
+      }
+     ],
+     "files": [
+      {
+       "path": "assets/基线表_v1.0.xlsx",
+       "exists": true,
+       "size": 27244,
+       "mtime": 1796903633.37,
+       "mtime_iso": "2026-12-10 19:53:53",
+       "changed": false
+      },
+      {
+       "path": "docs/diag/基线表_交付说明_v1.0.md",
+       "exists": false,
+       "size": 0,
+       "mtime": null,
+       "mtime_iso": null,
+       "changed": false
+      }
+     ],
+     "history": [
+      {
+       "date": "2026-12-11",
+       "state": "blocked",
+       "why": "依赖未交付：TC-20261214-001, TC-20261215-001, TC-20261216-001"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "AP",
+   "status": "blocked",
+   "frag": {
+    "badge": "<span class=\"badge b-blocked\"><i></i>被卡</span>",
+    "chips": "<span class=\"chip\">TC-20261216-001</span>",
+    "blocker": "<span class=\"blank\">—</span>",
+    "pct": "<span class=\"blank\">—</span>",
+    "next": "未到执行日 12-16，到期自动派发"
+   },
+   "title": "AP 异常对账 Agent",
+   "tier": "专项执行（C",
+   "desc": "AP 异常对账 Agent",
+   "last_touch": null,
+   "heartbeat": "none",
+   "hb": "○ 尚无产出",
+   "waiting_on": [],
+   "blocking": [
+    "DATA"
+   ],
+   "next": "未到执行日 12-16，到期自动派发",
+   "cards": [
+    {
+     "id": "TC-20261216-001",
+     "state": "blocked",
+     "date": "2026-12-16",
+     "goal": "交付 AP 异常对账（C 流）诊断表 v1.0 + 异常类型清单",
+     "why": "未到执行日 2026-12-16",
+     "stall_days": null,
+     "landed": null,
+     "outputs": 1,
+     "is_gate": true,
+     "blockers": [],
+     "files": [
+      {
+       "path": "docs/diag/诊断表_C_AP 异常对账_v1.0.md",
+       "exists": false,
+       "size": 0,
+       "mtime": null,
+       "mtime_iso": null,
+       "changed": false
+      }
+     ],
+     "history": [
+      {
+       "date": "2026-12-11",
+       "state": "blocked",
+       "why": "签字人未落实: '（待填：财务/AP 负责人姓名）'"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "CTO",
+   "status": "blocked",
+   "frag": {
+    "badge": "<span class=\"badge b-blocked\"><i></i>被卡</span>",
+    "chips": "<span class=\"chip\">TC-20261218-001</span>",
+    "blocker": "<b>DATA</b>：TC-20261217-001 未验收",
+    "pct": "<span class=\"blank\">—</span>",
+    "next": "等上游 → 可派发（12-18）"
+   },
+   "title": "CTO Agent",
+   "tier": "参谋层",
+   "desc": "CTO Agent",
+   "last_touch": null,
+   "heartbeat": "none",
+   "hb": "○ 尚无产出",
+   "waiting_on": [
+    "DATA"
+   ],
+   "blocking": [],
+   "next": "等上游 → 可派发（12-18）",
+   "cards": [
+    {
+     "id": "TC-20261218-001",
+     "state": "blocked",
+     "date": "2026-12-18",
+     "goal": "四来源判断出选型结论表，明确先做哪条、另两条为什么不做",
+     "why": "依赖未交付：TC-20261217-001",
+     "stall_days": null,
+     "landed": null,
+     "outputs": 1,
+     "is_gate": true,
+     "blockers": [
+      {
+       "card": "TC-20261218-001",
+       "kind": "dep",
+       "who": "DATA",
+       "what": "TC-20261217-001 未验收",
+       "due": "—",
+       "by_machine": false
+      }
+     ],
+     "files": [
+      {
+       "path": "docs/选型结论表_v1.0.md",
+       "exists": false,
+       "size": 0,
+       "mtime": null,
+       "mtime_iso": null,
+       "changed": false
+      }
+     ],
+     "history": [
+      {
+       "date": "2026-12-11",
+       "state": "blocked",
+       "why": "依赖未交付：TC-20261217-001"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "OPS",
+   "status": "blocked",
+   "frag": {
+    "badge": "<span class=\"badge b-blocked\"><i></i>被卡</span>",
+    "chips": "<span class=\"chip\">TC-20261214-001</span>",
+    "blocker": "<span class=\"blank\">—</span>",
+    "pct": "<span class=\"blank\">—</span>",
+    "next": "1 项前提待落实（12-13） → 可派发（12-14）"
+   },
+   "title": "运营业务 Agent",
+   "tier": "执行层",
+   "desc": "运营业务 Agent",
+   "last_touch": null,
+   "heartbeat": "none",
+   "hb": "○ 尚无产出",
+   "waiting_on": [],
+   "blocking": [
+    "DATA"
+   ],
+   "next": "1 项前提待落实（12-13） → 可派发（12-14）",
+   "cards": [
+    {
+     "id": "TC-20261214-001",
+     "state": "blocked",
+     "date": "2026-12-14",
+     "goal": "交付 Listing 上架质检（A 流）诊断表 v1.0，凑齐 G0 所需的三条工作流诊断证据之一",
+     "why": "未到执行日 2026-12-14",
+     "stall_days": null,
+     "landed": null,
+     "outputs": 1,
+     "is_gate": true,
+     "blockers": [],
+     "files": [
+      {
+       "path": "docs/diag/诊断表_A_Listing 上架质检_v1.0.md",
+       "exists": false,
+       "size": 0,
+       "mtime": null,
+       "mtime_iso": null,
+       "changed": false
+      }
+     ],
+     "history": [
+      {
+       "date": "2026-12-11",
+       "state": "blocked",
+       "why": "签字人未落实: '运营负责人（姓名待填）'"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "LEG",
+   "status": "done",
+   "frag": {
+    "badge": "<span class=\"badge b-done\"><i></i>已交付</span>",
+    "chips": "<span class=\"chip\">TC-20261211-003</span>",
+    "blocker": "<span class=\"blank\">—</span>",
+    "pct": "<span class=\"num full\">1/1</span>",
+    "next": "全部交付完毕，无待办"
+   },
+   "title": "合规法务 Agent",
+   "tier": "执行层",
+   "desc": "合规法务 Agent",
+   "last_touch": 1796994042.242,
+   "heartbeat": "warm",
+   "hb": "● 24 分钟前有产出",
+   "waiting_on": [],
+   "blocking": [],
+   "next": "全部交付完毕，无待办",
+   "cards": [
+    {
+     "id": "TC-20261211-003",
+     "state": "closed",
+     "date": "2026-12-11",
+     "goal": "客服工单与发票台账导出前的脱敏与合规要求，让 D06/D07 的导出一次过",
+     "why": "内部产出：验收即关闭",
+     "stall_days": 0,
+     "landed": 1,
+     "outputs": 1,
+     "is_gate": false,
+     "blockers": [],
+     "files": [
+      {
+       "path": "docs/数据脱敏要求_v0.1.md",
+       "exists": true,
+       "size": 10294,
+       "mtime": 1796994042.242,
+       "mtime_iso": "2026-12-11 21:00:42",
+       "changed": true
+      }
+     ],
+     "history": [
+      {
+       "date": "2026-12-11",
+       "state": "dispatched",
+       "why": "派发 TC-20261211-003.md"
+      },
+      {
+       "date": "2026-12-11",
+       "state": "verified",
+       "why": "验收通过"
+      },
+      {
+       "date": "2026-12-11",
+       "state": "accepted",
+       "why": "机器验收完成，可解锁下游"
+      },
+      {
+       "date": "2026-12-11",
+       "state": "closed",
+       "why": "内部产出：验收即关闭"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "PM",
+   "status": "done",
+   "frag": {
+    "badge": "<span class=\"badge b-done\"><i></i>已交付</span>",
+    "chips": "<span class=\"chip\">TC-20261211-001</span>",
+    "blocker": "<span class=\"blank\">—</span>",
+    "pct": "<span class=\"num full\">1/1</span>",
+    "next": "全部交付完毕，无待办"
+   },
+   "title": "PM Agent",
+   "tier": "执行层",
+   "desc": "PM Agent",
+   "last_touch": 1796994310.853,
+   "heartbeat": "warm",
+   "hb": "● 20 分钟前有产出",
+   "waiting_on": [],
+   "blocking": [],
+   "next": "全部交付完毕，无待办",
+   "cards": [
+    {
+     "id": "TC-20261211-001",
+     "state": "closed",
+     "date": "2026-12-11",
+     "goal": "三条工作流各一份可直接照着问的访谈提纲，D05 现场不现编",
+     "why": "内部产出：验收即关闭",
+     "stall_days": 0,
+     "landed": 1,
+     "outputs": 1,
+     "is_gate": false,
+     "blockers": [],
+     "files": [
+      {
+       "path": "docs/diag/访谈提纲_ABC_v0.1.md",
+       "exists": true,
+       "size": 13633,
+       "mtime": 1796994310.853,
+       "mtime_iso": "2026-12-11 21:05:10",
+       "changed": true
+      }
+     ],
+     "history": [
+      {
+       "date": "2026-12-11",
+       "state": "dispatched",
+       "why": "派发 TC-20261211-001.md"
+      },
+      {
+       "date": "2026-12-11",
+       "state": "verified",
+       "why": "验收通过"
+      },
+      {
+       "date": "2026-12-11",
+       "state": "accepted",
+       "why": "机器验收完成，可解锁下游"
+      },
+      {
+       "date": "2026-12-11",
+       "state": "closed",
+       "why": "内部产出：验收即关闭"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "QA",
+   "status": "done",
+   "frag": {
+    "badge": "<span class=\"badge b-done\"><i></i>已交付</span>",
+    "chips": "<span class=\"chip\">TC-20261211-004</span>",
+    "blocker": "<span class=\"blank\">—</span>",
+    "pct": "<span class=\"num full\">1/1</span>",
+    "next": "全部交付完毕，无待办"
+   },
+   "title": "QA Agent",
+   "tier": "参谋层",
+   "desc": "QA Agent",
+   "last_touch": 1796994317.887,
+   "heartbeat": "warm",
+   "hb": "● 20 分钟前有产出",
+   "waiting_on": [],
+   "blocking": [],
+   "next": "全部交付完毕，无待办",
+   "cards": [
+    {
+     "id": "TC-20261211-004",
+     "state": "closed",
+     "date": "2026-12-11",
+     "goal": "诊断表 A/B/C 每一格的取证方式，以及\"注定填不上\"的格子清单",
+     "why": "内部产出：验收即关闭",
+     "stall_days": 0,
+     "landed": 1,
+     "outputs": 1,
+     "is_gate": false,
+     "blockers": [],
+     "files": [
+      {
+       "path": "docs/diag/取证矩阵_v0.1.md",
+       "exists": true,
+       "size": 21333,
+       "mtime": 1796994317.887,
+       "mtime_iso": "2026-12-11 21:05:17",
+       "changed": true
+      }
+     ],
+     "history": [
+      {
+       "date": "2026-12-11",
+       "state": "dispatched",
+       "why": "派发 TC-20261211-004.md"
+      },
+      {
+       "date": "2026-12-11",
+       "state": "verified",
+       "why": "验收通过"
+      },
+      {
+       "date": "2026-12-11",
+       "state": "accepted",
+       "why": "机器验收完成，可解锁下游"
+      },
+      {
+       "date": "2026-12-11",
+       "state": "closed",
+       "why": "内部产出：验收即关闭"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "CEO",
+   "status": "idle",
+   "frag": {
+    "badge": "<span class=\"badge b-idle\"><i></i>空闲</span>",
+    "chips": "<span class=\"blank\">—</span>",
+    "blocker": "<span class=\"blank\">—</span>",
+    "pct": "<span class=\"blank\">—</span>",
+    "next": "—"
+   },
+   "title": "CEO Agent",
+   "tier": "参谋层",
+   "desc": "CEO Agent",
+   "last_touch": null,
+   "heartbeat": "none",
+   "hb": "○ 尚无产出",
+   "waiting_on": [],
+   "blocking": [],
+   "next": "—",
+   "cards": []
+  },
+  {
+   "code": "CFO",
+   "status": "idle",
+   "frag": {
+    "badge": "<span class=\"badge b-idle\"><i></i>空闲</span>",
+    "chips": "<span class=\"blank\">—</span>",
+    "blocker": "<span class=\"blank\">—</span>",
+    "pct": "<span class=\"blank\">—</span>",
+    "next": "—"
+   },
+   "title": "CFO Agent",
+   "tier": "参谋层",
+   "desc": "CFO Agent",
+   "last_touch": null,
+   "heartbeat": "none",
+   "hb": "○ 尚无产出",
+   "waiting_on": [],
+   "blocking": [],
+   "next": "—",
+   "cards": []
+  },
+  {
+   "code": "DEV",
+   "status": "idle",
+   "frag": {
+    "badge": "<span class=\"badge b-idle\"><i></i>空闲</span>",
+    "chips": "<span class=\"blank\">—</span>",
+    "blocker": "<span class=\"blank\">—</span>",
+    "pct": "<span class=\"blank\">—</span>",
+    "next": "—"
+   },
+   "title": "技术开发 Agent",
+   "tier": "工程技术层",
+   "desc": "技术开发 Agent",
+   "last_touch": null,
+   "heartbeat": "none",
+   "hb": "○ 尚无产出",
+   "waiting_on": [],
+   "blocking": [],
+   "next": "—",
+   "cards": []
+  },
+  {
+   "code": "LISTING",
+   "status": "idle",
+   "frag": {
+    "badge": "<span class=\"badge b-idle\"><i></i>空闲</span>",
+    "chips": "<span class=\"blank\">—</span>",
+    "blocker": "<span class=\"blank\">—</span>",
+    "pct": "<span class=\"blank\">—</span>",
+    "next": "—"
+   },
+   "title": "Listing 质检 Agent",
+   "tier": "执行层",
+   "desc": "Listing 质检 Agent",
+   "last_touch": null,
+   "heartbeat": "none",
+   "hb": "○ 尚无产出",
+   "waiting_on": [],
+   "blocking": [],
+   "next": "—",
+   "cards": []
+  },
+  {
+   "code": "PLAT",
+   "status": "idle",
+   "frag": {
+    "badge": "<span class=\"badge b-idle\"><i></i>空闲</span>",
+    "chips": "<span class=\"blank\">—</span>",
+    "blocker": "<span class=\"blank\">—</span>",
+    "pct": "<span class=\"blank\">—</span>",
+    "next": "—"
+   },
+   "title": "平台工程 Agent",
+   "tier": "工程技术层",
+   "desc": "平台工程 Agent",
+   "last_touch": null,
+   "heartbeat": "none",
+   "hb": "○ 尚无产出",
+   "waiting_on": [],
+   "blocking": [],
+   "next": "—",
+   "cards": []
+  },
+  {
+   "code": "SOP",
+   "status": "idle",
+   "frag": {
+    "badge": "<span class=\"badge b-idle\"><i></i>空闲</span>",
+    "chips": "<span class=\"blank\">—</span>",
+    "blocker": "<span class=\"blank\">—</span>",
+    "pct": "<span class=\"blank\">—</span>",
+    "next": "—"
+   },
+   "title": "运营 SOP Agent",
+   "tier": "执行层",
+   "desc": "运营 SOP Agent",
+   "last_touch": null,
+   "heartbeat": "none",
+   "hb": "○ 尚无产出",
+   "waiting_on": [],
+   "blocking": [],
+   "next": "—",
+   "cards": []
+  },
+  {
+   "code": "SUP",
+   "status": "idle",
+   "frag": {
+    "badge": "<span class=\"badge b-idle\"><i></i>空闲</span>",
+    "chips": "<span class=\"blank\">—</span>",
+    "blocker": "<span class=\"blank\">—</span>",
+    "pct": "<span class=\"blank\">—</span>",
+    "next": "—"
+   },
+   "title": "监工 Agent（SUP）",
+   "tier": "监察线（独立）**——不归业务三层中的任何一层，直接对",
+   "desc": "监工 Agent",
+   "last_touch": null,
+   "heartbeat": "none",
+   "hb": "○ 尚无产出",
+   "waiting_on": [],
+   "blocking": [],
+   "next": "—",
+   "cards": []
+  }
+ ],
+ "events": [
+  {
+   "date": "2026-12-11",
+   "state": "blocked",
+   "why": "依赖未交付：TC-20261217-001",
+   "card": "TC-20261218-001",
+   "owner": "CTO"
+  },
+  {
+   "date": "2026-12-11",
+   "state": "blocked",
+   "why": "依赖未交付：TC-20261214-001, TC-20261215-001, TC-20261216-001",
+   "card": "TC-20261217-001",
+   "owner": "DATA"
+  },
+  {
+   "date": "2026-12-11",
+   "state": "blocked",
+   "why": "签字人未落实: '（待填：财务/AP 负责人姓名）'",
+   "card": "TC-20261216-001",
+   "owner": "AP"
+  },
+  {
+   "date": "2026-12-11",
+   "state": "blocked",
+   "why": "签字人未落实: '（待填：客服负责人姓名）'",
+   "card": "TC-20261215-001",
+   "owner": "CS"
+  },
+  {
+   "date": "2026-12-11",
+   "state": "blocked",
+   "why": "签字人未落实: '运营负责人（姓名待填）'",
+   "card": "TC-20261214-001",
+   "owner": "OPS"
+  },
+  {
+   "date": "2026-12-11",
+   "state": "closed",
+   "why": "内部产出：验收即关闭",
+   "card": "TC-20261211-005",
+   "owner": "CS"
+  },
+  {
+   "date": "2026-12-11",
+   "state": "accepted",
+   "why": "机器验收完成，可解锁下游",
+   "card": "TC-20261211-005",
+   "owner": "CS"
+  },
+  {
+   "date": "2026-12-11",
+   "state": "verified",
+   "why": "验收通过",
+   "card": "TC-20261211-005",
+   "owner": "CS"
+  },
+  {
+   "date": "2026-12-11",
+   "state": "dispatched",
+   "why": "派发 TC-20261211-005.md",
+   "card": "TC-20261211-005",
+   "owner": "CS"
+  },
+  {
+   "date": "2026-12-11",
+   "state": "closed",
+   "why": "内部产出：验收即关闭",
+   "card": "TC-20261211-004",
+   "owner": "QA"
+  },
+  {
+   "date": "2026-12-11",
+   "state": "accepted",
+   "why": "机器验收完成，可解锁下游",
+   "card": "TC-20261211-004",
+   "owner": "QA"
+  },
+  {
+   "date": "2026-12-11",
+   "state": "verified",
+   "why": "验收通过",
+   "card": "TC-20261211-004",
+   "owner": "QA"
+  },
+  {
+   "date": "2026-12-11",
+   "state": "dispatched",
+   "why": "派发 TC-20261211-004.md",
+   "card": "TC-20261211-004",
+   "owner": "QA"
+  },
+  {
+   "date": "2026-12-11",
+   "state": "closed",
+   "why": "内部产出：验收即关闭",
+   "card": "TC-20261211-003",
+   "owner": "LEG"
+  },
+  {
+   "date": "2026-12-11",
+   "state": "accepted",
+   "why": "机器验收完成，可解锁下游",
+   "card": "TC-20261211-003",
+   "owner": "LEG"
+  },
+  {
+   "date": "2026-12-11",
+   "state": "verified",
+   "why": "验收通过",
+   "card": "TC-20261211-003",
+   "owner": "LEG"
+  },
+  {
+   "date": "2026-12-11",
+   "state": "dispatched",
+   "why": "派发 TC-20261211-003.md",
+   "card": "TC-20261211-003",
+   "owner": "LEG"
+  },
+  {
+   "date": "2026-12-11",
+   "state": "closed",
+   "why": "内部产出：验收即关闭",
+   "card": "TC-20261211-002",
+   "owner": "DATA"
+  },
+  {
+   "date": "2026-12-11",
+   "state": "accepted",
+   "why": "机器验收完成，可解锁下游",
+   "card": "TC-20261211-002",
+   "owner": "DATA"
+  },
+  {
+   "date": "2026-12-11",
+   "state": "verified",
+   "why": "验收通过",
+   "card": "TC-20261211-002",
+   "owner": "DATA"
+  },
+  {
+   "date": "2026-12-11",
+   "state": "dispatched",
+   "why": "派发 TC-20261211-002.md",
+   "card": "TC-20261211-002",
+   "owner": "DATA"
+  },
+  {
+   "date": "2026-12-11",
+   "state": "closed",
+   "why": "内部产出：验收即关闭",
+   "card": "TC-20261211-001",
+   "owner": "PM"
+  },
+  {
+   "date": "2026-12-11",
+   "state": "accepted",
+   "why": "机器验收完成，可解锁下游",
+   "card": "TC-20261211-001",
+   "owner": "PM"
+  },
+  {
+   "date": "2026-12-11",
+   "state": "verified",
+   "why": "验收通过",
+   "card": "TC-20261211-001",
+   "owner": "PM"
+  },
+  {
+   "date": "2026-12-11",
+   "state": "dispatched",
+   "why": "派发 TC-20261211-001.md",
+   "card": "TC-20261211-001",
+   "owner": "PM"
+  }
+ ],
+ "warns": [],
+ "risks": [
+  "2026-12-13（周日）是 TC-20261214-001 的死线，当天没人上班——而 2026-12-14 就是 TC-20261214-001 的执行日，缓冲为 0：今天不办完，那天就开不了工"
+ ],
+ "need": [],
+ "horizon": [
+  {
+   "date": "2026-12-11",
+   "dow": "五",
+   "cards": [
+    "TC-20261211-001",
+    "TC-20261211-002",
+    "TC-20261211-003",
+    "TC-20261211-004",
+    "TC-20261211-005"
+   ],
+   "people": [
+    "CS",
+    "DATA",
+    "LEG",
+    "PM",
+    "QA"
+   ],
+   "human_deadlines": [],
+   "is_today": true
+  },
+  {
+   "date": "2026-12-12",
+   "dow": "六",
+   "cards": [],
+   "people": [],
+   "human_deadlines": [],
+   "is_today": false
+  },
+  {
+   "date": "2026-12-13",
+   "dow": "日",
+   "cards": [],
+   "people": [],
+   "human_deadlines": [],
+   "is_today": false
+  },
+  {
+   "date": "2026-12-14",
+   "dow": "一",
+   "cards": [
+    "TC-20261214-001"
+   ],
+   "people": [
+    "OPS"
+   ],
+   "human_deadlines": [],
+   "is_today": false
+  },
+  {
+   "date": "2026-12-15",
+   "dow": "二",
+   "cards": [
+    "TC-20261215-001"
+   ],
+   "people": [
+    "CS"
+   ],
+   "human_deadlines": [],
+   "is_today": false
+  },
+  {
+   "date": "2026-12-16",
+   "dow": "三",
+   "cards": [
+    "TC-20261216-001"
+   ],
+   "people": [
+    "AP"
+   ],
+   "human_deadlines": [],
+   "is_today": false
+  },
+  {
+   "date": "2026-12-17",
+   "dow": "四",
+   "cards": [
+    "TC-20261217-001"
+   ],
+   "people": [
+    "DATA"
+   ],
+   "human_deadlines": [],
+   "is_today": false
+  },
+  {
+   "date": "2026-12-18",
+   "dow": "五",
+   "cards": [
+    "TC-20261218-001"
+   ],
+   "people": [
+    "CTO"
+   ],
+   "human_deadlines": [],
+   "is_today": false
+  }
+ ],
+ "frag": {
+  "todo": "",
+  "alerts": "<div class=\"risk\"><b>排期风险 · 数据没错，但会误期</b><div>· 2026-12-13（周日）是 TC-20261214-001 的死线，当天没人上班——而 2026-12-14 就是 TC-20261214-001 的执行日，缓冲为 0：今天不办完，那天就开不了工</div></div>",
+  "hz": "<h2>未来 8 天负荷</h2><div class=\"hz\"><div class=\"row today\"><div class=\"d\">12-11 周五　今天</div><div class=\"track\"><span class=\"seg\"></span><span class=\"seg\"></span><span class=\"seg\"></span><span class=\"seg\"></span><span class=\"seg\"></span><span class=\"who\">CS、DATA、LEG、PM、QA</span></div><div></div></div><div class=\"row\"><div class=\"d\">12-12 周六</div><div class=\"track\"><span class=\"empty\">无交付</span></div><div></div></div><div class=\"row\"><div class=\"d\">12-13 周日</div><div class=\"track\"><span class=\"empty\">无交付</span></div><div></div></div><div class=\"row\"><div class=\"d\">12-14 周一</div><div class=\"track\"><span class=\"seg\"></span><span class=\"who\">OPS</span></div><div></div></div><div class=\"row\"><div class=\"d\">12-15 周二</div><div class=\"track\"><span class=\"seg\"></span><span class=\"who\">CS</span></div><div></div></div><div class=\"row\"><div class=\"d\">12-16 周三</div><div class=\"track\"><span class=\"seg\"></span><span class=\"who\">AP</span></div><div></div></div><div class=\"row\"><div class=\"d\">12-17 周四</div><div class=\"track\"><span class=\"seg\"></span><span class=\"who\">DATA</span></div><div></div></div><div class=\"row\"><div class=\"d\">12-18 周五</div><div class=\"track\"><span class=\"seg\"></span><span class=\"who\">CTO</span></div><div></div></div></div>",
+  "ev": "<div class=\"ev-row\"><span class=\"ev-d\">12-11</span><span class=\"ev-s s-blocked\">blocked</span><span class=\"ev-c\">TC-20261218-001</span><span class=\"ev-o\">CTO</span><span class=\"ev-w\">依赖未交付：TC-20261217-001</span></div><div class=\"ev-row\"><span class=\"ev-d\">12-11</span><span class=\"ev-s s-blocked\">blocked</span><span class=\"ev-c\">TC-20261217-001</span><span class=\"ev-o\">DATA</span><span class=\"ev-w\">依赖未交付：TC-20261214-001, TC-20261215-001, TC-20261216-001</span></div><div class=\"ev-row\"><span class=\"ev-d\">12-11</span><span class=\"ev-s s-blocked\">blocked</span><span class=\"ev-c\">TC-20261216-001</span><span class=\"ev-o\">AP</span><span class=\"ev-w\">签字人未落实: &#x27;（待填：财务/AP 负责人姓名）&#x27;</span></div><div class=\"ev-row\"><span class=\"ev-d\">12-11</span><span class=\"ev-s s-blocked\">blocked</span><span class=\"ev-c\">TC-20261215-001</span><span class=\"ev-o\">CS</span><span class=\"ev-w\">签字人未落实: &#x27;（待填：客服负责人姓名）&#x27;</span></div><div class=\"ev-row\"><span class=\"ev-d\">12-11</span><span class=\"ev-s s-blocked\">blocked</span><span class=\"ev-c\">TC-20261214-001</span><span class=\"ev-o\">OPS</span><span class=\"ev-w\">签字人未落实: &#x27;运营负责人（姓名待填）&#x27;</span></div><div class=\"ev-row\"><span class=\"ev-d\">12-11</span><span class=\"ev-s s-closed\">closed</span><span class=\"ev-c\">TC-20261211-005</span><span class=\"ev-o\">CS</span><span class=\"ev-w\">内部产出：验收即关闭</span></div><div class=\"ev-row\"><span class=\"ev-d\">12-11</span><span class=\"ev-s s-accepted\">accepted</span><span class=\"ev-c\">TC-20261211-005</span><span class=\"ev-o\">CS</span><span class=\"ev-w\">机器验收完成，可解锁下游</span></div><div class=\"ev-row\"><span class=\"ev-d\">12-11</span><span class=\"ev-s s-verified\">verified</span><span class=\"ev-c\">TC-20261211-005</span><span class=\"ev-o\">CS</span><span class=\"ev-w\">验收通过</span></div><div class=\"ev-row\"><span class=\"ev-d\">12-11</span><span class=\"ev-s s-dispatched\">dispatched</span><span class=\"ev-c\">TC-20261211-005</span><span class=\"ev-o\">CS</span><span class=\"ev-w\">派发 TC-20261211-005.md</span></div><div class=\"ev-row\"><span class=\"ev-d\">12-11</span><span class=\"ev-s s-closed\">closed</span><span class=\"ev-c\">TC-20261211-004</span><span class=\"ev-o\">QA</span><span class=\"ev-w\">内部产出：验收即关闭</span></div><div class=\"ev-row\"><span class=\"ev-d\">12-11</span><span class=\"ev-s s-accepted\">accepted</span><span class=\"ev-c\">TC-20261211-004</span><span class=\"ev-o\">QA</span><span class=\"ev-w\">机器验收完成，可解锁下游</span></div><div class=\"ev-row\"><span class=\"ev-d\">12-11</span><span class=\"ev-s s-verified\">verified</span><span class=\"ev-c\">TC-20261211-004</span><span class=\"ev-o\">QA</span><span class=\"ev-w\">验收通过</span></div><div class=\"ev-row\"><span class=\"ev-d\">12-11</span><span class=\"ev-s s-dispatched\">dispatched</span><span class=\"ev-c\">TC-20261211-004</span><span class=\"ev-o\">QA</span><span class=\"ev-w\">派发 TC-20261211-004.md</span></div><div class=\"ev-row\"><span class=\"ev-d\">12-11</span><span class=\"ev-s s-closed\">closed</span><span class=\"ev-c\">TC-20261211-003</span><span class=\"ev-o\">LEG</span><span class=\"ev-w\">内部产出：验收即关闭</span></div><div class=\"ev-row\"><span class=\"ev-d\">12-11</span><span class=\"ev-s s-accepted\">accepted</span><span class=\"ev-c\">TC-20261211-003</span><span class=\"ev-o\">LEG</span><span class=\"ev-w\">机器验收完成，可解锁下游</span></div><div class=\"ev-row\"><span class=\"ev-d\">12-11</span><span class=\"ev-s s-verified\">verified</span><span class=\"ev-c\">TC-20261211-003</span><span class=\"ev-o\">LEG</span><span class=\"ev-w\">验收通过</span></div><div class=\"ev-row\"><span class=\"ev-d\">12-11</span><span class=\"ev-s s-dispatched\">dispatched</span><span class=\"ev-c\">TC-20261211-003</span><span class=\"ev-o\">LEG</span><span class=\"ev-w\">派发 TC-20261211-003.md</span></div><div class=\"ev-row\"><span class=\"ev-d\">12-11</span><span class=\"ev-s s-closed\">closed</span><span class=\"ev-c\">TC-20261211-002</span><span class=\"ev-o\">DATA</span><span class=\"ev-w\">内部产出：验收即关闭</span></div><div class=\"ev-row\"><span class=\"ev-d\">12-11</span><span class=\"ev-s s-accepted\">accepted</span><span class=\"ev-c\">TC-20261211-002</span><span class=\"ev-o\">DATA</span><span class=\"ev-w\">机器验收完成，可解锁下游</span></div><div class=\"ev-row\"><span class=\"ev-d\">12-11</span><span class=\"ev-s s-verified\">verified</span><span class=\"ev-c\">TC-20261211-002</span><span class=\"ev-o\">DATA</span><span class=\"ev-w\">验收通过</span></div><div class=\"ev-row\"><span class=\"ev-d\">12-11</span><span class=\"ev-s s-dispatched\">dispatched</span><span class=\"ev-c\">TC-20261211-002</span><span class=\"ev-o\">DATA</span><span class=\"ev-w\">派发 TC-20261211-002.md</span></div><div class=\"ev-row\"><span class=\"ev-d\">12-11</span><span class=\"ev-s s-closed\">closed</span><span class=\"ev-c\">TC-20261211-001</span><span class=\"ev-o\">PM</span><span class=\"ev-w\">内部产出：验收即关闭</span></div><div class=\"ev-row\"><span class=\"ev-d\">12-11</span><span class=\"ev-s s-accepted\">accepted</span><span class=\"ev-c\">TC-20261211-001</span><span class=\"ev-o\">PM</span><span class=\"ev-w\">机器验收完成，可解锁下游</span></div><div class=\"ev-row\"><span class=\"ev-d\">12-11</span><span class=\"ev-s s-verified\">verified</span><span class=\"ev-c\">TC-20261211-001</span><span class=\"ev-o\">PM</span><span class=\"ev-w\">验收通过</span></div><div class=\"ev-row\"><span class=\"ev-d\">12-11</span><span class=\"ev-s s-dispatched\">dispatched</span><span class=\"ev-c\">TC-20261211-001</span><span class=\"ev-o\">PM</span><span class=\"ev-w\">派发 TC-20261211-001.md</span></div>"
+ }
+}

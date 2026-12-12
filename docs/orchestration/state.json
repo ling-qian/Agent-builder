@@ -1,0 +1,285 @@
+{
+ "version": 1,
+ "cards": {
+  "TC-20261211-001": {
+   "state": "closed",
+   "history": [
+    {
+     "date": "2026-12-11",
+     "state": "dispatched",
+     "why": "派发 TC-20261211-001.md"
+    },
+    {
+     "date": "2026-12-11",
+     "state": "verified",
+     "why": "验收通过"
+    },
+    {
+     "date": "2026-12-11",
+     "state": "accepted",
+     "why": "机器验收完成，可解锁下游"
+    },
+    {
+     "date": "2026-12-11",
+     "state": "closed",
+     "why": "内部产出：验收即关闭"
+    },
+    {
+     "date": "2026-12-12",
+     "state": "closed",
+     "why": "重建版经 Tom 签收（D02 五份产出 5/5，见 acceptance/2026-12-12），产出指纹更新为签收版本"
+    }
+   ],
+   "seen_sha": {
+    "docs/diag/访谈提纲_ABC_v0.1.md": "e80269f33fbb4fb1"
+   },
+   "packet": "orchestration/dispatch/TC-20261211-001.md",
+   "why": "内部产出：验收即关闭",
+   "delivered": {
+    "docs/diag/访谈提纲_ABC_v0.1.md": "e80269f33fbb4fb1"
+   },
+   "accepted_by": "Tom",
+   "accepted_on": "2026-12-12",
+   "accepted_evidence": "orchestration/acceptance/2026-12-12_签收_D02五份产出.md",
+   "fingerprint_algo": "sha256[:16]"
+  },
+  "TC-20261211-002": {
+   "state": "closed",
+   "history": [
+    {
+     "date": "2026-12-11",
+     "state": "dispatched",
+     "why": "派发 TC-20261211-002.md"
+    },
+    {
+     "date": "2026-12-11",
+     "state": "verified",
+     "why": "验收通过"
+    },
+    {
+     "date": "2026-12-11",
+     "state": "accepted",
+     "why": "机器验收完成，可解锁下游"
+    },
+    {
+     "date": "2026-12-11",
+     "state": "closed",
+     "why": "内部产出：验收即关闭"
+    },
+    {
+     "date": "2026-12-12",
+     "state": "closed",
+     "why": "重建版经 Tom 签收（D02 五份产出 5/5，见 acceptance/2026-12-12），产出指纹更新为签收版本"
+    }
+   ],
+   "seen_sha": {
+    "docs/diag/数据提取清单_v0.1.md": "c4fb96dce819ffd5"
+   },
+   "packet": "orchestration/dispatch/TC-20261211-002.md",
+   "why": "内部产出：验收即关闭",
+   "delivered": {
+    "docs/diag/数据提取清单_v0.1.md": "c4fb96dce819ffd5"
+   },
+   "accepted_by": "Tom",
+   "accepted_on": "2026-12-12",
+   "accepted_evidence": "orchestration/acceptance/2026-12-12_签收_D02五份产出.md",
+   "fingerprint_algo": "sha256[:16]"
+  },
+  "TC-20261211-003": {
+   "state": "closed",
+   "history": [
+    {
+     "date": "2026-12-11",
+     "state": "dispatched",
+     "why": "派发 TC-20261211-003.md"
+    },
+    {
+     "date": "2026-12-11",
+     "state": "verified",
+     "why": "验收通过"
+    },
+    {
+     "date": "2026-12-11",
+     "state": "accepted",
+     "why": "机器验收完成，可解锁下游"
+    },
+    {
+     "date": "2026-12-11",
+     "state": "closed",
+     "why": "内部产出：验收即关闭"
+    },
+    {
+     "date": "2026-12-12",
+     "state": "closed",
+     "why": "重建版经 Tom 签收（D02 五份产出 5/5，见 acceptance/2026-12-12），产出指纹更新为签收版本"
+    }
+   ],
+   "seen_sha": {
+    "docs/数据脱敏要求_v0.1.md": "da5431e61bf89319"
+   },
+   "packet": "orchestration/dispatch/TC-20261211-003.md",
+   "why": "内部产出：验收即关闭",
+   "delivered": {
+    "docs/数据脱敏要求_v0.1.md": "da5431e61bf89319"
+   },
+   "accepted_by": "Tom",
+   "accepted_on": "2026-12-12",
+   "accepted_evidence": "orchestration/acceptance/2026-12-12_签收_D02五份产出.md",
+   "fingerprint_algo": "sha256[:16]"
+  },
+  "TC-20261211-004": {
+   "state": "closed",
+   "history": [
+    {
+     "date": "2026-12-11",
+     "state": "dispatched",
+     "why": "派发 TC-20261211-004.md"
+    },
+    {
+     "date": "2026-12-11",
+     "state": "verified",
+     "why": "验收通过"
+    },
+    {
+     "date": "2026-12-11",
+     "state": "accepted",
+     "why": "机器验收完成，可解锁下游"
+    },
+    {
+     "date": "2026-12-11",
+     "state": "closed",
+     "why": "内部产出：验收即关闭"
+    },
+    {
+     "date": "2026-12-12",
+     "state": "closed",
+     "why": "重建版经 Tom 签收（D02 五份产出 5/5，见 acceptance/2026-12-12），产出指纹更新为签收版本"
+    }
+   ],
+   "seen_sha": {
+    "docs/diag/取证矩阵_v0.1.md": "9fce874f999fb3de"
+   },
+   "packet": "orchestration/dispatch/TC-20261211-004.md",
+   "why": "内部产出：验收即关闭",
+   "delivered": {
+    "docs/diag/取证矩阵_v0.1.md": "9fce874f999fb3de"
+   },
+   "accepted_by": "Tom",
+   "accepted_on": "2026-12-12",
+   "accepted_evidence": "orchestration/acceptance/2026-12-12_签收_D02五份产出.md",
+   "fingerprint_algo": "sha256[:16]"
+  },
+  "TC-20261211-005": {
+   "state": "closed",
+   "history": [
+    {
+     "date": "2026-12-11",
+     "state": "dispatched",
+     "why": "派发 TC-20261211-005.md"
+    },
+    {
+     "date": "2026-12-11",
+     "state": "verified",
+     "why": "验收通过"
+    },
+    {
+     "date": "2026-12-11",
+     "state": "accepted",
+     "why": "机器验收完成，可解锁下游"
+    },
+    {
+     "date": "2026-12-11",
+     "state": "closed",
+     "why": "内部产出：验收即关闭"
+    },
+    {
+     "date": "2026-12-12",
+     "state": "closed",
+     "why": "重建版经 Tom 签收（D02 五份产出 5/5，见 acceptance/2026-12-12），产出指纹更新为签收版本"
+    }
+   ],
+   "seen_sha": {
+    "docs/diag/工单问题分类体系_v0.1.md": "2eb8006fe83f3d5a"
+   },
+   "packet": "orchestration/dispatch/TC-20261211-005.md",
+   "why": "内部产出：验收即关闭",
+   "delivered": {
+    "docs/diag/工单问题分类体系_v0.1.md": "2eb8006fe83f3d5a"
+   },
+   "accepted_by": "Tom",
+   "accepted_on": "2026-12-12",
+   "accepted_evidence": "orchestration/acceptance/2026-12-12_签收_D02五份产出.md",
+   "fingerprint_algo": "sha256[:16]"
+  },
+  "TC-20261214-001": {
+   "state": "blocked",
+   "history": [
+    {
+     "date": "2026-12-11",
+     "state": "blocked",
+     "why": "签字人未落实: '运营负责人（姓名待填）'"
+    }
+   ],
+   "seen_sha": {},
+   "why": "未到执行日 2026-12-14"
+  },
+  "TC-20261215-001": {
+   "state": "blocked",
+   "history": [
+    {
+     "date": "2026-12-11",
+     "state": "blocked",
+     "why": "签字人未落实: '（待填：客服负责人姓名）'"
+    }
+   ],
+   "seen_sha": {},
+   "why": "未到执行日 2026-12-15"
+  },
+  "TC-20261216-001": {
+   "state": "blocked",
+   "history": [
+    {
+     "date": "2026-12-11",
+     "state": "blocked",
+     "why": "签字人未落实: '（待填：财务/AP 负责人姓名）'"
+    },
+    {
+     "date": "2026-12-12",
+     "state": "rejected_card",
+     "why": "owner 是已定义 Agent: AP ∉ 13 个"
+    },
+    {
+     "date": "2026-12-12",
+     "state": "blocked",
+     "why": "未到执行日 2026-12-16"
+    }
+   ],
+   "seen_sha": {},
+   "why": "未到执行日 2026-12-16"
+  },
+  "TC-20261217-001": {
+   "state": "blocked",
+   "history": [
+    {
+     "date": "2026-12-11",
+     "state": "blocked",
+     "why": "依赖未交付：TC-20261214-001, TC-20261215-001, TC-20261216-001"
+    }
+   ],
+   "seen_sha": {},
+   "why": "依赖未交付：TC-20261214-001, TC-20261215-001, TC-20261216-001"
+  },
+  "TC-20261218-001": {
+   "state": "blocked",
+   "history": [
+    {
+     "date": "2026-12-11",
+     "state": "blocked",
+     "why": "依赖未交付：TC-20261217-001"
+    }
+   ],
+   "seen_sha": {},
+   "why": "依赖未交付：TC-20261217-001"
+  }
+ }
+}

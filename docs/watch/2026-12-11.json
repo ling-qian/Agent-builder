@@ -1,0 +1,57 @@
+{
+ "date": "2026-12-11",
+ "scanned": {
+  "cards": 10,
+  "checks": 110
+ },
+ "events": [
+  {
+   "level": "L-C",
+   "code": "SIGNER_MISSING",
+   "card": "TC-20261214-001",
+   "detail": "签字人未落实: '运营负责人（姓名待填）'",
+   "action": "卡不得下发；需人指定签字人姓名后重签",
+   "owner": "人（AIP）"
+  },
+  {
+   "level": "L-B",
+   "code": "BLOCK_ACTIVE",
+   "card": "TC-20261214-001",
+   "detail": "阻塞中：运营数据交付人未指定，无法排访谈与调 30 天返工记录（解禁日 2026-12-13）",
+   "action": "CEO 知悉并报备人，暂不改期",
+   "owner": "人（AIP）"
+  },
+  {
+   "level": "L-C",
+   "code": "SIGNER_MISSING",
+   "card": "TC-20261215-001",
+   "detail": "签字人未落实: '（待填：客服负责人姓名）'",
+   "action": "卡不得下发；需人指定签字人姓名后重签",
+   "owner": "人（AIP）"
+  },
+  {
+   "level": "L-B",
+   "code": "BLOCK_ACTIVE",
+   "card": "TC-20261215-001",
+   "detail": "阻塞中：客服数据交付人未指定，无法排双人访谈与调取 100 条工单（解禁日 2026-12-13）",
+   "action": "CEO 知悉并报备人，暂不改期",
+   "owner": "人（AIP）"
+  },
+  {
+   "level": "L-C",
+   "code": "SIGNER_MISSING",
+   "card": "TC-20261216-001",
+   "detail": "签字人未落实: '（待填：财务/AP 负责人姓名）'",
+   "action": "卡不得下发；需人指定签字人姓名后重签",
+   "owner": "人（AIP）"
+  },
+  {
+   "level": "L-B",
+   "code": "BLOCK_ACTIVE",
+   "card": "TC-20261216-001",
+   "detail": "阻塞中：财务/AP 负责人未指定，且原始台账未脱敏不得导出（解禁日 2026-12-13）",
+   "action": "CEO 知悉并报备人，暂不改期",
+   "owner": "人（AIP）"
+  }
+ ]
+}

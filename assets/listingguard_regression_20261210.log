@@ -1,0 +1,39 @@
+PASS  页面标题含 ListingGuard   [ListingGuard — 跨境电商商品内容事实核验工作台]
+PASS  按钮 gen 存在
+PASS  按钮 verify 存在
+PASS  按钮 compliance 存在
+PASS  按钮 approve 存在
+PASS  按钮 reset 存在
+PASS  审批按钮初始不可用
+PASS  未生成先核验被拦截   [请先生成草稿]
+PASS  被拦截后草稿区仍为空
+PASS  生成草稿得到 7 条宣称   [实际 7]
+PASS  核验后无来源声明 = 3   [3]
+PASS  核验后过期事实 = 1   [1]
+PASS  核验后审批仍不可用
+PASS  每句宣称都带依据行   [7 条]
+PASS  合规阻断 = 2   [2]
+PASS  合规阻断后审批仍不可用
+PASS  门槛文案显示未满足   [审批门槛：所有高风险声明已处理 + 合规]
+PASS  全部处理后无来源归零   [0]
+PASS  全部处理后过期归零   [0]
+PASS  合规阻断仍在，审批依旧不可用（独立生效）
+WARN  已处理项仍留在列表：计数已归零，但 findings 仍有 4 个「已处理」按钮，界面无法区分哪些还没处理
+PASS  切换 SKU 后审批重置为不可用
+PASS  切换 SKU 后指标重置   [—]
+PASS  PB-20 生成 6 条宣称   [实际 6]
+PASS  重置后草稿区回到提示语
+PASS  全程无 JS 报错
+
+SUMMARY total=25 pass=25 fail=0
+Starting server 1/1: python3 -m http.server 8765
+Waiting for server on port 8765...
+Server ready on port 8765
+
+All 1 server(s) ready
+Running: /Users/tom/.local/share/uv/python/cpython-3.13.12-macos-aarch64-none/bin/python3 /Users/tom/work/Agent builder/ai-program/assets/listingguard_regression.py http://localhost:8765/index.html
+
+
+Stopping 1 server(s)...
+Server 1 stopped
+All servers stopped

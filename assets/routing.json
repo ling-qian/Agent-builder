@@ -1,0 +1,50 @@
+{
+  "version": "1.0",
+  "note": "重建版。原件 2026-12-11 丢失。code 名单取自 route.pyc 内 LC_CONSEQ 常量与 watch 事件流；级别由历史事件流佐证（SIGNER_MISSING/OUTPUT_MISSING=L-C，BLOCK_ACTIVE=L-B）。escalate_to 必须指向另一个已登记的 code（route.pyc 用 codes[escalate_to] 直接取值，指向不存在的 code 会 KeyError）。",
+  "codes": {
+    "SIGNER_MISSING": { "level": "L-C", "executor": "人（AIP）", "doc": "签字权在人手上（DEC-20261211-003）" },
+    "OUTPUT_MISSING": { "level": "L-C", "executor": "人（AIP）", "doc": "执行日已到但产出缺失，属人的决策" },
+    "BLOCK_OVERDUE": { "level": "L-C", "executor": "人", "doc": "阻塞过久，改期改的是别人的时间" },
+    "DRIFT_OVER_LIMIT": { "level": "L-C", "executor": "人", "doc": "改期幅度超授信，或挤压下游，或已跨 Gate" },
+    "DRIFT_UNJUDGEABLE": { "level": "L-C", "executor": "人", "doc": "在依赖环上，级联与否算不出来" },
+    "STANDUP_UNFIXABLE": { "level": "L-C", "executor": "人", "doc": "补录提醒 2 次仍无纪要，是管理问题" },
+    "BASELINE_UNFIXABLE": { "level": "L-C", "executor": "人", "doc": "两次提醒仍未登记基线，排期是人的决策" },
+    "DEP_CYCLE_UNFIXABLE": { "level": "L-C", "executor": "人", "doc": "环连着提醒两次还在，属排期设计问题" },
+    "UNKNOWN_CODE": { "level": "L-C", "executor": "人", "doc": "未登记的事件按最高级别处理，宁可误报" },
+
+    "BLOCK_ACTIVE": { "level": "L-B", "executor": "CEO", "doc": "阻塞是资源问题，Agent 无权调人、调权限、调预算" },
+    "SCHEDULE_DRIFT": { "level": "L-B", "executor": "CEO", "doc": "改期需订单化并复核授信" },
+    "DEFER_NONCRITICAL": { "level": "L-B", "executor": "CEO", "doc": "非关键路径延后，不挤压下游" },
+
+    "CARD_FORMAL_DEFECT": { "level": "L-A", "executor": "卡 owner", "escalate_to": "UNKNOWN_CODE", "doc": "形式缺陷，退回整改后重交" },
+    "DEP_CYCLE": { "level": "L-A", "executor": "PM", "escalate_to": "DEP_CYCLE_UNFIXABLE", "doc": "依赖成环，算不出来就不能自动认可" },
+    "STANDUP_MISSING": { "level": "L-A", "executor": "PM", "escalate_to": "STANDUP_UNFIXABLE", "doc": "站会无纪要，监工读不到痕迹" },
+    "BASELINE_MISSING": { "level": "L-A", "executor": "PM", "escalate_to": "BASELINE_UNFIXABLE", "doc": "基线未登记，计划缺参照" }
+  },
+  "locked": [
+    "SIGNER_MISSING",
+    "OUTPUT_MISSING",
+    "BLOCK_OVERDUE",
+    "DRIFT_OVER_LIMIT",
+    "DRIFT_UNJUDGEABLE",
+    "STANDUP_UNFIXABLE",
+    "BASELINE_UNFIXABLE",
+    "DEP_CYCLE_UNFIXABLE",
+    "UNKNOWN_CODE"
+  ],
+  "locked_min_level": "L-C",
+  "clauses": {
+    "E1": { "effect": "noop_report" },
+    "E2": { "effect": "owner_swap" },
+    "E3": { "effect": "rework_block" },
+    "E4": { "effect": "date_shift" },
+    "E5": { "effect": "accept_drift" }
+  },
+  "forbidden_effects": {
+    "gate_date_shift": "不改 Gate 日期",
+    "baseline_change": "不改基线口径",
+    "checker_bypass": "不跳过校验器",
+    "signer_set": "不填签字人",
+    "outputs_edit": "不改 outputs 清单"
+  }
+}

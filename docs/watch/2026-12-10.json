@@ -1,0 +1,25 @@
+{
+ "date": "2026-12-10",
+ "scanned": {
+  "cards": 1,
+  "checks": 11
+ },
+ "events": [
+  {
+   "level": "L-C",
+   "code": "SIGNER_MISSING",
+   "card": "TC-20261214-001",
+   "detail": "签字人未落实: '运营负责人（姓名待填）'",
+   "action": "卡不得下发；需人指定签字人姓名后重签",
+   "owner": "人（AIP）"
+  },
+  {
+   "level": "L-B",
+   "code": "BLOCK_ACTIVE",
+   "card": "TC-20261214-001",
+   "detail": "阻塞中：运营数据交付人未指定，无法排访谈与调 30 天返工记录（解禁日 2026-12-13）",
+   "action": "CEO 知悉并报备人，暂不改期",
+   "owner": "人（AIP）"
+  }
+ ]
+}

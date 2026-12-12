@@ -1,0 +1,354 @@
+{
+  "version": "v1.0",
+  "note": "【重建版】原件于 2026-12-11 21:37 之后丢失，本文件按三处证据反推重建：① docs/orchestration/board.html 内嵌快照（11 张卡的 id/日期/owner/goal/产出路径/依赖/状态，生成于 12-11 21:25）；② 现存 4 张任务卡的 frontmatter（1215/1216/1217/1218，逐字照抄）；③ .workbuddy/memory/2026-12-11.md 的当日记录（D02 派活内容、1214 依赖补齐）。5 张 D02 卡的 dod 与 plan 是与原件最可能有出入的部分——原件已无副本，此处的判据按当日记录重写，不等于原文。重建人：WorkBuddy，2026-12-12。",
+  "items": [
+    {
+      "id": "TC-20261211-001",
+      "date": "2026-12-11",
+      "phase": "D02",
+      "goal": "三条工作流各一份可直接照着问的访谈提纲，D05 现场不现编",
+      "owner": "PM",
+      "signer": "Tom",
+      "data_deliverer": "Tom",
+      "inputs": [
+        {
+          "path": "docs/诊断排期表_v1.0.md",
+          "version": "v1.0"
+        },
+        {
+          "path": "docs/基线口径_v1.0.md",
+          "version": "v1.0"
+        }
+      ],
+      "outputs": [
+        {
+          "path": "docs/diag/访谈提纲_ABC_v0.1.md",
+          "dod": "A/B/C 三条流各不少于 12 问；每问标注交叉验证信源（当事人 / 记录 / 上下游）；含 8 条风险探测问题"
+        }
+      ],
+      "depends_on": [],
+      "blocked_by": "无",
+      "unblock_owner": "无",
+      "unblock_due": "无",
+      "gate_artifact": false,
+      "why": "D02 准备日五张卡之一，全部指向 D05 周一开工前置。提纲的价值是让现场不现编，所以每一问都要能说出「这问要证伪什么」。"
+    },
+    {
+      "id": "TC-20261211-002",
+      "date": "2026-12-11",
+      "phase": "D02",
+      "goal": "三条工作流的数据提取清单，业务方拿到就能导，不需要二次解释",
+      "owner": "DATA",
+      "signer": "Tom",
+      "data_deliverer": "Tom",
+      "inputs": [
+        {
+          "path": "docs/基线口径_v1.0.md",
+          "version": "v1.0"
+        },
+        {
+          "path": "docs/资产清单_v0.1.md",
+          "version": "v0.1"
+        }
+      ],
+      "outputs": [
+        {
+          "path": "docs/diag/数据提取清单_v0.1.md",
+          "dod": "字段级清单，每条含表名、字段名、口径、时间窗；「单位合格产出耗时」给出分子与分母的逐字段定义；标注哪些字段当前系统里取不到"
+        }
+      ],
+      "depends_on": [
+        "TC-20261211-001"
+      ],
+      "blocked_by": "无",
+      "unblock_owner": "无",
+      "unblock_due": "无",
+      "gate_artifact": false,
+      "why": "业务方拿清单就能导，是这张卡唯一的验收标准。清单里出现「视情况而定」这类词，就等于没写。"
+    },
+    {
+      "id": "TC-20261211-003",
+      "date": "2026-12-11",
+      "phase": "D02",
+      "goal": "客服工单与发票台账导出前的脱敏与合规要求，让 D06/D07 的导出一次过",
+      "owner": "LEG",
+      "signer": "Tom",
+      "data_deliverer": "Tom",
+      "inputs": [
+        {
+          "path": "docs/资产清单_v0.1.md",
+          "version": "v0.1"
+        },
+        {
+          "path": "docs/基线口径_v1.0.md",
+          "version": "v1.0"
+        }
+      ],
+      "outputs": [
+        {
+          "path": "docs/数据脱敏要求_v0.1.md",
+          "dod": "逐字段列出必须遮蔽项与遮蔽方式；写明导出前审批链与留痕要求；指出「先导原始数据再脱敏」属违规操作并给出替代做法"
+        }
+      ],
+      "depends_on": [],
+      "blocked_by": "无",
+      "unblock_owner": "无",
+      "unblock_due": "无",
+      "gate_artifact": false,
+      "why": "护栏类前置：先导原始数据再脱敏等于已经违规一次。放在诊断前两天，是为了让 D06/D07 的导出不返工。"
+    },
+    {
+      "id": "TC-20261211-004",
+      "date": "2026-12-11",
+      "phase": "D02",
+      "goal": "诊断表 A/B/C 每一格的取证方式，以及「注定填不上」的格子清单",
+      "owner": "QA",
+      "signer": "Tom",
+      "data_deliverer": "Tom",
+      "inputs": [
+        {
+          "path": "docs/diag/访谈提纲_ABC_v0.1.md",
+          "version": "v0.1"
+        },
+        {
+          "path": "docs/diag/数据提取清单_v0.1.md",
+          "version": "v0.1"
+        }
+      ],
+      "outputs": [
+        {
+          "path": "docs/diag/取证矩阵_v0.1.md",
+          "dod": "三份诊断表的每个 ○/◐ 格逐格标注取证方式与信源；给出「注定填不上」的格子清单及原因；格数与诊断表实际格数一致，可复算"
+        }
+      ],
+      "depends_on": [
+        "TC-20261211-001",
+        "TC-20261211-002"
+      ],
+      "blocked_by": "无",
+      "unblock_owner": "无",
+      "unblock_due": "无",
+      "gate_artifact": false,
+      "why": "提前判死：先说清哪些格子拿不到，比到现场才发现填不上省一整周。所以它必须晚于提纲和清单，早于 D05。"
+    },
+    {
+      "id": "TC-20261211-005",
+      "date": "2026-12-11",
+      "phase": "D02",
+      "goal": "100 条工单的问题分类体系，供 D06 双人独立分类并算一致率",
+      "owner": "CS",
+      "signer": "Tom",
+      "data_deliverer": "Tom",
+      "inputs": [
+        {
+          "path": "docs/基线口径_v1.0.md",
+          "version": "v1.0"
+        }
+      ],
+      "outputs": [
+        {
+          "path": "docs/diag/工单问题分类体系_v0.1.md",
+          "dod": "分类互斥且穷尽；每类含判定条件与边界例；类别数控制在可人工双标的范围；给出双人独立分类与一致率计算口径"
+        }
+      ],
+      "depends_on": [],
+      "blocked_by": "无",
+      "unblock_owner": "无",
+      "unblock_due": "无",
+      "gate_artifact": false,
+      "why": "分类体系不定稿，D06 的分布表只能证明编类目的人怎么想。互斥性是硬要求：一条工单落两类，一致率就没法算。"
+    },
+    {
+      "id": "TC-20261214-001",
+      "date": "2026-12-14",
+      "phase": "D05",
+      "goal": "交付 Listing 上架质检（A 流）诊断表 v1.0，凑齐 G0 所需的三条工作流诊断证据之一",
+      "owner": "OPS",
+      "signer": "运营负责人",
+      "data_deliverer": "运营负责人（姓名待填）",
+      "inputs": [
+        {
+          "path": "docs/diag/诊断表_A_Listing 上架质检_v0.1.md",
+          "version": "v0.1"
+        },
+        {
+          "path": "docs/基线口径_v1.0.md",
+          "version": "v1.0"
+        },
+        {
+          "path": "docs/诊断排期表_v1.0.md",
+          "version": "v1.0"
+        }
+      ],
+      "outputs": [
+        {
+          "path": "docs/diag/诊断表_A_Listing 上架质检_v1.0.md",
+          "dod": "四模块全填；每个 ○ 改成实测值或写明「测不到 + 原因」；访谈记录含被访人姓名与日期；采样 ≥ 50 件且区间与口径 1 一致；最终分支判断附证据行号；附 30 天返工记录的导出凭证（谁批的、哪天批的）"
+        },
+        {
+          "path": "docs/diag/跑通判定_A_v1.0.md",
+          "dod": "六条判据逐条给出实测值与证据位置；任一条判为「测不到」需在附录写明原因与替代口径；结论只能落在「跑通 / 未跑通 / 无法判定」三档之一"
+        }
+      ],
+      "depends_on": [
+        "TC-20261211-001",
+        "TC-20261211-002",
+        "TC-20261211-004"
+      ],
+      "blocked_by": "无",
+      "unblock_owner": "无",
+      "unblock_due": "无",
+      "gate_artifact": true,
+      "preconditions": [
+        {
+          "what": "近 30 天 Listing 返工记录的导出凭证（谁批的、哪天批的）",
+          "owner": "运营负责人",
+          "due": "2026-12-13",
+          "cleared": false,
+          "cleared_evidence": ""
+        }
+      ],
+      "why": "A 流是三条里唯一技术侧已有可执行切片的一条（listingguard_regression 25/25），因此先做它。第二项产出「跑通判定」是把「跑通」这个词变成能判红绿的东西——否则 G1 无据可依。"
+    },
+    {
+      "id": "TC-20261215-001",
+      "date": "2026-12-15",
+      "phase": "D06",
+      "goal": "交付客服问答（B 流）诊断表 v1.0 + 100 条工单问题分布表",
+      "owner": "CS",
+      "signer": "客服负责人",
+      "data_deliverer": "客服负责人",
+      "inputs": [
+        {
+          "path": "docs/diag/诊断表_B_客服问答_v0.1.md",
+          "version": "v0.1"
+        },
+        {
+          "path": "docs/基线口径_v1.0.md",
+          "version": "v1.0"
+        }
+      ],
+      "outputs": [
+        {
+          "path": "docs/diag/诊断表_B_客服问答_v1.0.md",
+          "dod": "四模块全填；100 条工单按分类体系分布可复算，各类计数相加等于 100；人工接管率给出分子与分母；每条结论附工单号或访谈记录行号"
+        }
+      ],
+      "depends_on": [
+        "TC-20261211-005",
+        "TC-20261211-004"
+      ],
+      "blocked_by": "无",
+      "unblock_owner": "无",
+      "unblock_due": "无",
+      "gate_artifact": true,
+      "why": "B 流是三条里唯一已有 100 条历史工单的一条，结论最能落到可复算的分布上。分类体系不定稿，分布表只能证明编类目的人怎么想。"
+    },
+    {
+      "id": "TC-20261216-001",
+      "date": "2026-12-16",
+      "phase": "D07",
+      "goal": "交付 AP 异常对账（C 流）异常类型清单（定性），按口径 3 不做耗时采样、不进 G0 量化判定",
+      "owner": "AP",
+      "signer": "财务/AP 负责人",
+      "data_deliverer": "财务/AP 负责人",
+      "inputs": [
+        {
+          "path": "docs/diag/诊断表_C_AP 异常对账_v0.1.md",
+          "version": "v0.1"
+        },
+        {
+          "path": "docs/基线口径_v1.0.md",
+          "version": "v1.0"
+        }
+      ],
+      "outputs": [
+        {
+          "path": "docs/diag/诊断表_C_AP 异常对账_v1.0.md",
+          "dod": "异常类型清单不少于 9 类，每类含判定条件与样例；四模块只填定性部分，量化格一律写「不采（口径 3）」；ClearMatch 原型记录核对结论附日志行号；写明哪些异常必须保留人工处理；台账脱敏后才可导出，交付时附脱敏字段清单与遮蔽方式"
+        }
+      ],
+      "depends_on": [
+        "TC-20261211-003",
+        "TC-20261211-004"
+      ],
+      "blocked_by": "无",
+      "unblock_owner": "无",
+      "unblock_due": "无",
+      "gate_artifact": true,
+      "why": "原派 CFO——参谋层只读加复算，调不了台账、判不了异常类型，已改派 AP（DEC-20261211-005）。C 流只诊断不试点，但它决定「异常对账该不该自动化」这一问在 G0 上有没有证据。台账先导原始数据再脱敏，等于已经违规一次。"
+    },
+    {
+      "id": "TC-20261217-001",
+      "date": "2026-12-17",
+      "phase": "D08",
+      "goal": "A、B 两流基线采样回填，产出可复算的基线表 v1.0 与不做什么清单",
+      "owner": "DATA",
+      "signer": "Tom",
+      "data_deliverer": "Tom",
+      "inputs": [
+        {
+          "path": "assets/基线表_v1.0.xlsx",
+          "version": "v1.0"
+        },
+        {
+          "path": "docs/基线口径_v1.0.md",
+          "version": "v1.0"
+        }
+      ],
+      "outputs": [
+        {
+          "path": "assets/基线表_v1.0.xlsx",
+          "dod": "A、B 两流实测值回填完成；C 流不采，只引用 TC-20261216-001 的异常类型清单，不出耗时；空值一律写「测不到 + 原因」；缺「开始处理」时间戳的行注明按「创建→关闭」上限值计；6 条自检公式全绿"
+        },
+        {
+          "path": "docs/diag/基线表_交付说明_v1.0.md",
+          "dod": "逐项对照本卡 DoD 给出证据；单位合格产出耗时的分子与分母逐字段可复算；DE 独立复算差异不超过 5%；附复算步骤"
+        }
+      ],
+      "depends_on": [
+        "TC-20261214-001",
+        "TC-20261215-001",
+        "TC-20261216-001"
+      ],
+      "blocked_by": "无",
+      "unblock_owner": "无",
+      "unblock_due": "无",
+      "gate_artifact": true,
+      "why": "基线表是 G0 唯一能拿数字说话的材料。二进制产出机器判不了 DoD，所以强制配一份 .md 交付说明，否则验收只能靠人说「我算过了」。"
+    },
+    {
+      "id": "TC-20261218-001",
+      "date": "2026-12-18",
+      "phase": "D09",
+      "goal": "四来源判断出选型结论表，明确先做哪条、另两条为什么不做",
+      "owner": "CTO",
+      "signer": "Tom",
+      "data_deliverer": "Tom",
+      "inputs": [
+        {
+          "path": "docs/基线口径_v1.0.md",
+          "version": "v1.0"
+        },
+        {
+          "path": "docs/对齐会_待确认口径_v0.1.md",
+          "version": "v0.1"
+        }
+      ],
+      "outputs": [
+        {
+          "path": "docs/选型结论表_v1.0.md",
+          "dod": "四来源判断逐条附证据文件与行号；明确先做哪一条，另两条写明为什么不做；不做什么清单不少于 5 条"
+        }
+      ],
+      "depends_on": [
+        "TC-20261217-001"
+      ],
+      "blocked_by": "无",
+      "unblock_owner": "无",
+      "unblock_due": "无",
+      "gate_artifact": true,
+      "why": "选型不是投票，是四来源判断（基线、成本结构、技术可行性、组织意愿）。没有基线就选型，等于用偏好替代证据。"
+    }
+  ]
+}

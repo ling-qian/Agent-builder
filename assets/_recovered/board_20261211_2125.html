@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>执行看板 · 2026-12-11</title>
+<style>
+:root{--bg:#f6f8fa;--card:#fff;--line:#e3e8ef;--ink:#111827;--dim:#6b7280;
+--work:#2563eb;--stall:#d97706;--block:#dc2626;--idle:#9ca3af;--done:#059669}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);
+font:14px/1.6 -apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue",Arial,sans-serif}
+.wrap{max-width:1240px;margin:0 auto;padding:32px 24px 64px}
+header{display:flex;align-items:baseline;gap:16px;margin-bottom:4px}
+h1{font-size:22px;margin:0;letter-spacing:.5px}
+.meta{color:var(--dim);font-size:12.5px}
+.kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin:22px 0 8px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.kpi .n{font-size:26px;font-weight:600;line-height:1.1}
+.kpi .l{font-size:12.5px;color:var(--dim);margin-top:3px}
+.kpi.work .n{color:var(--work)}.kpi.stall .n{color:var(--stall)}
+.kpi.block .n{color:var(--block)}.kpi.idle .n{color:var(--idle)}
+.kpi.done .n{color:var(--done)}
+h2{font-size:14px;font-weight:600;margin:30px 0 10px;color:var(--dim);letter-spacing:1px}
+table{width:100%;border-collapse:collapse;background:var(--card);
+border:1px solid var(--line);border-radius:10px;overflow:hidden}
+th{text-align:left;font-weight:600;font-size:12.5px;color:var(--dim);
+padding:10px 12px;border-bottom:1px solid var(--line);background:#fafbfc;white-space:nowrap}
+td{padding:11px 12px;border-bottom:1px solid #f0f3f7;vertical-align:top}
+tr:last-child td{border-bottom:none}
+.who{font-weight:600;white-space:nowrap}
+.who small{display:block;font-weight:400;color:var(--dim);font-size:11.5px;margin-top:1px}
+.badge{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;
+padding:2px 9px;border-radius:20px;white-space:nowrap;font-weight:500}
+.badge i{width:7px;height:7px;border-radius:50%;display:inline-block}
+.b-working{background:#eff6ff;color:var(--work)}.b-working i{background:var(--work)}
+.b-stalled{background:#fffbeb;color:var(--stall)}.b-stalled i{background:var(--stall)}
+.b-blocked{background:#fef2f2;color:var(--block)}.b-blocked i{background:var(--block)}
+.b-idle{background:#f3f4f6;color:#6b7280}.b-idle i{background:var(--idle)}
+.b-done{background:#ecfdf5;color:var(--done)}.b-done i{background:var(--done)}
+.chip{display:inline-block;font-size:10.5px;padding:1px 6px;border-radius:5px;
+background:#f3f4f6;color:#4b5563;margin:0 3px 3px 0;
+font-family:ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:-.2px}
+.blank{color:#c3cad4}
+.num{font-variant-numeric:tabular-nums;font-weight:600}
+.num.zero{color:var(--block)}
+.dr-late{color:var(--block)}
+.num.full{color:var(--done)}
+.pct{font-size:11.5px;color:var(--dim)}
+.todo{background:#fffbeb;border:1px solid #fde68a;border-radius:10px;padding:4px 16px 14px}
+.todo ul{margin:6px 0 0;padding-left:18px}
+.todo li{margin:8px 0}
+.todo b{color:#b45309}
+.sub{color:var(--dim);font-size:12.5px;display:inline-block;margin-left:2px}
+.warn{background:#fef2f2;border:1px solid #fecaca;border-radius:10px;padding:12px 16px;
+color:#991b1b;font-size:13px;margin-top:16px}
+.warn div{margin:3px 0}
+.risk{background:#fff7ed;border:1px solid #fed7aa;border-radius:10px;padding:12px 16px;
+color:#9a3412;font-size:13px;margin-top:12px}
+.risk div{margin:3px 0}
+.hz{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 16px}
+.hz .row{display:grid;grid-template-columns:104px 1fr 210px;gap:14px;align-items:center;
+padding:7px 0;font-size:13px;border-bottom:1px solid #f5f7fa}
+.hz .row:last-child{border-bottom:none}
+.hz .d{color:var(--dim);font-variant-numeric:tabular-nums;white-space:nowrap}
+.hz .row.today .d{color:var(--ink);font-weight:600}
+.hz .track{display:flex;gap:3px;align-items:center;min-height:18px}
+.hz .seg{height:15px;width:20px;flex:0 0 20px;background:#93c5fd;border-radius:3px}
+.hz .who{font-weight:400;color:var(--dim);font-size:12px;margin-left:7px}
+.hz .empty{color:#c3cad4;font-size:12.5px}
+.hz .dl{font-size:12px;color:#b45309}
+.legend{color:var(--dim);font-size:12px;margin-top:16px;line-height:2.1}
+.legend code{background:#eef1f5;padding:1px 5px;border-radius:4px;font-size:11.5px}
+footer{margin-top:36px;color:var(--dim);font-size:11.5px;border-top:1px solid var(--line);padding-top:14px;line-height:1.9}
+footer code{white-space:nowrap;background:#eef1f5;padding:1px 5px;border-radius:4px}
+
+.meta{display:flex;align-items:center;gap:9px;flex-wrap:wrap;color:var(--dim);font-size:12.5px}
+.meta .sep{color:#d8dde5}
+.conn{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:500;
+padding:2px 9px;border-radius:20px;background:#f3f4f6;color:#6b7280}
+.conn i{width:7px;height:7px;border-radius:50%;background:#9ca3af;display:inline-block}
+.conn.live{background:#ecfdf5;color:#047857}
+.conn.live i{background:#10b981;animation:pls 2s infinite}
+.conn.down{background:#fef2f2;color:#b91c1c}
+.conn.down i{background:#ef4444;animation:pls 1s infinite}
+@keyframes pls{0%{box-shadow:0 0 0 0 rgba(16,185,129,.55)}
+70%{box-shadow:0 0 0 6px rgba(16,185,129,0)}100%{box-shadow:0 0 0 0 rgba(16,185,129,0)}}
+#clock{font-variant-numeric:tabular-nums;color:#374151;font-weight:500}
+#fresh{color:var(--dim)}
+.statichint{background:#eef2ff;border:1px solid #c7d2fe;color:#3730a3;border-radius:8px;
+padding:9px 14px;font-size:12.5px;margin-top:14px}
+.statichint code{background:#e0e7ff;padding:1px 5px;border-radius:4px}
+.hint{font-weight:400;color:#a3acb9;font-size:11.5px;margin-left:8px;letter-spacing:0}
+.hb{font-size:11px;margin-top:3px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.hb-live{color:#059669}.hb-warm{color:#6b7280}.hb-cold{color:#b45309}.hb-none{color:#c3cad4}
+tbody tr{cursor:pointer}
+tbody tr:hover{background:#fafcff}
+tbody tr[hidden]{display:none}
+tr.flash{animation:fl 1.5s ease-out}
+@keyframes fl{0%{background:#fef9c3}100%{background:transparent}}
+.kpi{cursor:pointer;transition:border-color .15s,box-shadow .15s}
+.kpi:hover{border-color:#c7d2fe}
+.kpi.on{border-color:#6366f1;box-shadow:0 0 0 3px rgba(99,102,241,.13)}
+.kpi.bump .n{animation:bmp .7s ease-out}
+@keyframes bmp{0%{transform:scale(1)}35%{transform:scale(1.2);color:#4f46e5}100%{transform:scale(1)}}
+.ev{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:4px 0;
+max-height:330px;overflow:auto;font-size:12.5px}
+.ev-row{display:grid;grid-template-columns:52px 96px 146px 58px 1fr;gap:10px;
+padding:6px 14px;border-bottom:1px solid #f5f7fa;align-items:baseline}
+.ev-row:last-child{border-bottom:none}
+.ev-d{color:var(--dim);font-variant-numeric:tabular-nums}
+.ev-s{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11.5px}
+.s-dispatched{color:#2563eb}.s-verified{color:#7c3aed}.s-accepted,.s-closed{color:#059669}
+.s-blocked,.s-rejected_card{color:#dc2626}.s-failed{color:#b91c1c}.s-planned{color:#6b7280}
+.ev-c{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11.5px;color:#374151}
+.ev-o{color:#374151;font-weight:500}
+.ev-w{color:var(--dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ev-empty{padding:14px;color:#c3cad4}
+.scrim{position:fixed;inset:0;background:rgba(17,24,39,.26);opacity:0;pointer-events:none;
+transition:opacity .18s;z-index:40}
+.scrim.on{opacity:1;pointer-events:auto}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:530px;max-width:93vw;background:var(--card);
+border-left:1px solid var(--line);box-shadow:-8px 0 30px rgba(17,24,39,.12);
+transform:translateX(102%);transition:transform .22s cubic-bezier(.4,0,.2,1);
+z-index:50;overflow:auto;padding:20px 22px 44px}
+.drawer.on{transform:none}
+.dr-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;
+border-bottom:1px solid var(--line);padding-bottom:12px}
+.dr-head b{font-size:16px}
+.dr-sub{color:var(--dim);font-size:12px;margin-top:3px}
+.dr-x{border:1px solid var(--line);background:#fff;border-radius:6px;width:26px;height:26px;
+cursor:pointer;color:var(--dim);font-size:12px;line-height:1;flex:0 0 auto}
+.dr-rel{margin-top:12px;font-size:12.5px;background:#eef2ff;color:#3730a3;
+border-radius:8px;padding:8px 12px;line-height:1.7}
+.dr-next{margin-top:10px;font-size:12.5px;color:#374151}
+.dr-card{border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-top:12px}
+.dr-ct{display:flex;align-items:center;gap:8px}
+.st{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px;color:#6b7280}
+.dr-date{font-size:11.5px;color:var(--dim);margin-left:auto}
+.dr-goal{font-size:13px;margin-top:8px;color:#111827;line-height:1.65}
+.dr-why{font-size:12px;color:var(--dim);margin-top:4px}
+.dr-lab{font-size:11px;color:#a3acb9;letter-spacing:1px;margin:13px 0 5px}
+.dr-files{width:100%;border-collapse:collapse;font-size:11.5px}
+.dr-files td{padding:4px 6px;border-bottom:1px solid #f5f7fa;vertical-align:top}
+.dr-files tr:last-child td{border-bottom:none}
+.dr-m{white-space:nowrap;color:#374151;font-variant-numeric:tabular-nums;width:126px}
+.dr-ago{color:#a3acb9}
+.dr-sz{white-space:nowrap;color:var(--dim);width:82px;text-align:right}
+.dr-chg{display:inline-block;margin-left:6px;background:#ecfdf5;color:#047857;
+border-radius:4px;padding:0 4px;font-size:10.5px}
+.dr-bl{margin:4px 0 0;padding-left:16px;font-size:12px;color:#7f1d1d;line-height:1.75}
+.dr-hist{margin:4px 0 0;padding-left:16px;font-size:11.5px;color:var(--dim);line-height:1.8}
+</style></head>
+<body><div class="wrap">
+<header><h1>执行看板</h1>
+<div class="meta">
+<span class="conn static" id="conn"><i></i><b>静态快照</b></span>
+<span class="sep">·</span><span id="clock">--:--:--</span><span id="fresh">—</span>
+<span class="sep">·</span><span>数据日 2026-12-11　生成 2026-12-11 21:25</span>
+<span class="sep">·</span><span>15 人 / 10 张卡　停滞阈值 2 天</span>
+</div></header>
+
+<div class="statichint" id="statichint" hidden>
+这是静态快照，数据不会自己更新。要看实时的：终端跑
+<code>python3 assets/serve_board.py</code>，再打开它给出的地址。
+</div>
+
+<div class="kpis">
+<div class="kpi work" data-kpi="working" data-status="working" title="点一下只看在干的人"><div class="n" data-n>0</div><div class="l">在干</div></div>
+<div class="kpi stall" data-kpi="stalled" data-status="stalled" title="点一下只看停滞的人"><div class="n" data-n>0</div><div class="l">停滞（派发超期）</div></div>
+<div class="kpi block" data-kpi="held_cards" data-status="blocked" title="点一下只看被卡的人"><div class="n" data-n>5</div><div class="l">被卡的卡（5 人无其他活）</div></div>
+<div class="kpi idle" data-kpi="idle" data-status="idle" title="点一下只看空闲的人"><div class="n" data-n>7</div><div class="l">空闲</div></div>
+<div class="kpi done" data-kpi="landed"><div class="n" data-n>5/5</div><div class="l">已交 / 应交</div></div>
+</div>
+<div id="sec-todo"></div>
+
+<h2>逐人状态 · 按「谁最需要处理」排序<span class="hint">点一行看细节</span></h2>
+<table><thead><tr><th style="width:118px">员工</th><th style="width:108px">状态 / 产出心跳</th>
+<th style="width:148px">手上的卡</th><th>当前卡点</th><th style="width:66px">已交</th>
+<th style="width:296px">下一步</th></tr></thead>
+<tbody><tr data-code="CS" data-status="blocked" data-touch="1796994107.98"><td class="who">CS<small>客服应答 Agent</small></td><td><span class="badge b-blocked"><i></i>被卡</span><div class="hb hb-warm" data-hb>● 23 分钟前有产出</div></td><td data-f="chips"><span class="chip">TC-20261211-005</span><span class="chip">TC-20261215-001</span></td><td data-f="blocker"><span class="blank">—</span></td><td data-f="pct"><span class="num full">1/1</span></td><td data-f="next">等下一轮 cycle</td></tr><tr data-code="DATA" data-status="blocked" data-touch="1796994310.854"><td class="who">DATA<small>数据复算 Agent</small></td><td><span class="badge b-blocked"><i></i>被卡</span><div class="hb hb-warm" data-hb>● 20 分钟前有产出</div></td><td data-f="chips"><span class="chip">TC-20261211-002</span><span class="chip">TC-20261217-001</span></td><td data-f="blocker"><b>OPS、CS、AP</b>：TC-20261214-001、TC-20261215-001、TC-20261216-001 未验收</td><td data-f="pct"><span class="num full">1/1</span></td><td data-f="next">等上游 → 可派发（12-11）</td></tr><tr data-code="AP" data-status="blocked" data-touch=""><td class="who">AP<small>AP 异常对账 Agent</small></td><td><span class="badge b-blocked"><i></i>被卡</span><div class="hb hb-none" data-hb>○ 尚无产出</div></td><td data-f="chips"><span class="chip">TC-20261216-001</span></td><td data-f="blocker"><span class="blank">—</span></td><td data-f="pct"><span class="blank">—</span></td><td data-f="next">未到执行日 12-16，到期自动派发</td></tr><tr data-code="CTO" data-status="blocked" data-touch=""><td class="who">CTO<small>CTO Agent</small></td><td><span class="badge b-blocked"><i></i>被卡</span><div class="hb hb-none" data-hb>○ 尚无产出</div></td><td data-f="chips"><span class="chip">TC-20261218-001</span></td><td data-f="blocker"><b>DATA</b>：TC-20261217-001 未验收</td><td data-f="pct"><span class="blank">—</span></td><td data-f="next">等上游 → 可派发（12-18）</td></tr><tr data-code="OPS" data-status="blocked" data-touch=""><td class="who">OPS<small>运营业务 Agent</small></td><td><span class="badge b-blocked"><i></i>被卡</span><div class="hb hb-none" data-hb>○ 尚无产出</div></td><td data-f="chips"><span class="chip">TC-20261214-001</span></td><td data-f="blocker"><span class="blank">—</span></td><td data-f="pct"><span class="blank">—</span></td><td data-f="next">1 项前提待落实（12-13） → 可派发（12-14）</td></tr><tr data-code="LEG" data-status="done" data-touch="1796994042.242"><td class="who">LEG<small>合规法务 Agent</small></td><td><span class="badge b-done"><i></i>已交付</span><div class="hb hb-warm" data-hb>● 24 分钟前有产出</div></td><td data-f="chips"><span class="chip">TC-20261211-003</span></td><td data-f="blocker"><span class="blank">—</span></td><td data-f="pct"><span class="num full">1/1</span></td><td data-f="next">全部交付完毕，无待办</td></tr><tr data-code="PM" data-status="done" data-touch="1796994310.853"><td class="who">PM<small>PM Agent</small></td><td><span class="badge b-done"><i></i>已交付</span><div class="hb hb-warm" data-hb>● 20 分钟前有产出</div></td><td data-f="chips"><span class="chip">TC-20261211-001</span></td><td data-f="blocker"><span class="blank">—</span></td><td data-f="pct"><span class="num full">1/1</span></td><td data-f="next">全部交付完毕，无待办</td></tr><tr data-code="QA" data-status="done" data-touch="1796994317.887"><td class="who">QA<small>QA Agent</small></td><td><span class="badge b-done"><i></i>已交付</span><div class="hb hb-warm" data-hb>● 20 分钟前有产出</div></td><td data-f="chips"><span class="chip">TC-20261211-004</span></td><td data-f="blocker"><span class="blank">—</span></td><td data-f="pct"><span class="num full">1/1</span></td><td data-f="next">全部交付完毕，无待办</td></tr><tr data-code="CEO" data-status="idle" data-touch=""><td class="who">CEO<small>CEO Agent</small></td><td><span class="badge b-idle"><i></i>空闲</span><div class="hb hb-none" data-hb>○ 尚无产出</div></td><td data-f="chips"><span class="blank">—</span></td><td data-f="blocker"><span class="blank">—</span></td><td data-f="pct"><span class="blank">—</span></td><td data-f="next">—</td></tr><tr data-code="CFO" data-status="idle" data-touch=""><td class="who">CFO<small>CFO Agent</small></td><td><span class="badge b-idle"><i></i>空闲</span><div class="hb hb-none" data-hb>○ 尚无产出</div></td><td data-f="chips"><span class="blank">—</span></td><td data-f="blocker"><span class="blank">—</span></td><td data-f="pct"><span class="blank">—</span></td><td data-f="next">—</td></tr><tr data-code="DEV" data-status="idle" data-touch=""><td class="who">DEV<small>技术开发 Agent</small></td><td><span class="badge b-idle"><i></i>空闲</span><div class="hb hb-none" data-hb>○ 尚无产出</div></td><td data-f="chips"><span class="blank">—</span></td><td data-f="blocker"><span class="blank">—</span></td><td data-f="pct"><span class="blank">—</span></td><td data-f="next">—</td></tr><tr data-code="LISTING" data-status="idle" data-touch=""><td class="who">LISTING<small>Listing 质检 Agent</small></td><td><span class="badge b-idle"><i></i>空闲</span><div class="hb hb-none" data-hb>○ 尚无产出</div></td><td data-f="chips"><span class="blank">—</span></td><td data-f="blocker"><span class="blank">—</span></td><td data-f="pct"><span class="blank">—</span></td><td data-f="next">—</td></tr><tr data-code="PLAT" data-status="idle" data-touch=""><td class="who">PLAT<small>平台工程 Agent</small></td><td><span class="badge b-idle"><i></i>空闲</span><div class="hb hb-none" data-hb>○ 尚无产出</div></td><td data-f="chips"><span class="blank">—</span></td><td data-f="blocker"><span class="blank">—</span></td><td data-f="pct"><span class="blank">—</span></td><td data-f="next">—</td></tr><tr data-code="SOP" data-status="idle" data-touch=""><td class="who">SOP<small>运营 SOP Agent</small></td><td><span class="badge b-idle"><i></i>空闲</span><div class="hb hb-none" data-hb>○ 尚无产出</div></td><td data-f="chips"><span class="blank">—</span></td><td data-f="blocker"><span class="blank">—</span></td><td data-f="pct"><span class="blank">—</span></td><td data-f="next">—</td></tr><tr data-code="SUP" data-status="idle" data-touch=""><td class="who">SUP<small>监工 Agent（SUP）</small></td><td><span class="badge b-idle"><i></i>空闲</span><div class="hb hb-none" data-hb>○ 尚无产出</div></td><td data-f="chips"><span class="blank">—</span></td><td data-f="blocker"><span class="blank">—</span></td><td data-f="pct"><span class="blank">—</span></td><td data-f="next">—</td></tr></tbody></table>
+<div id="sec-alerts"><div class="risk"><b>排期风险 · 数据没错，但会误期</b><div>· 2026-12-13（周日）是 TC-20261214-001 的死线，当天没人上班——而 2026-12-14 就是 TC-20261214-001 的执行日，缓冲为 0：今天不办完，那天就开不了工</div></div></div>
+<div id="sec-hz"><h2>未来 8 天负荷</h2><div class="hz"><div class="row today"><div class="d">12-11 周五　今天</div><div class="track"><span class="seg"></span><span class="seg"></span><span class="seg"></span><span class="seg"></span><span class="seg"></span><span class="who">CS、DATA、LEG、PM、QA</span></div><div></div></div><div class="row"><div class="d">12-12 周六</div><div class="track"><span class="empty">无交付</span></div><div></div></div><div class="row"><div class="d">12-13 周日</div><div class="track"><span class="empty">无交付</span></div><div></div></div><div class="row"><div class="d">12-14 周一</div><div class="track"><span class="seg"></span><span class="who">OPS</span></div><div></div></div><div class="row"><div class="d">12-15 周二</div><div class="track"><span class="seg"></span><span class="who">CS</span></div><div></div></div><div class="row"><div class="d">12-16 周三</div><div class="track"><span class="seg"></span><span class="who">AP</span></div><div></div></div><div class="row"><div class="d">12-17 周四</div><div class="track"><span class="seg"></span><span class="who">DATA</span></div><div></div></div><div class="row"><div class="d">12-18 周五</div><div class="track"><span class="seg"></span><span class="who">CTO</span></div><div></div></div></div></div>
+
+<h2>事件流 · 状态迁移<span class="hint">新的在前，只到日（history 不记时刻）</span></h2>
+<div class="ev" id="ev"><div class="ev-row"><span class="ev-d">12-11</span><span class="ev-s s-blocked">blocked</span><span class="ev-c">TC-20261218-001</span><span class="ev-o">CTO</span><span class="ev-w">依赖未交付：TC-20261217-001</span></div><div class="ev-row"><span class="ev-d">12-11</span><span class="ev-s s-blocked">blocked</span><span class="ev-c">TC-20261217-001</span><span class="ev-o">DATA</span><span class="ev-w">依赖未交付：TC-20261214-001, TC-20261215-001, TC-20261216-001</span></div><div class="ev-row"><span class="ev-d">12-11</span><span class="ev-s s-blocked">blocked</span><span class="ev-c">TC-20261216-001</span><span class="ev-o">AP</span><span class="ev-w">签字人未落实: &#x27;（待填：财务/AP 负责人姓名）&#x27;</span></div><div class="ev-row"><span class="ev-d">12-11</span><span class="ev-s s-blocked">blocked</span><span class="ev-c">TC-20261215-001</span><span class="ev-o">CS</span><span class="ev-w">签字人未落实: &#x27;（待填：客服负责人姓名）&#x27;</span></div><div class="ev-row"><span class="ev-d">12-11</span><span class="ev-s s-blocked">blocked</span><span class="ev-c">TC-20261214-001</span><span class="ev-o">OPS</span><span class="ev-w">签字人未落实: &#x27;运营负责人（姓名待填）&#x27;</span></div><div class="ev-row"><span class="ev-d">12-11</span><span class="ev-s s-closed">closed</span><span class="ev-c">TC-20261211-005</span><span class="ev-o">CS</span><span class="ev-w">内部产出：验收即关闭</span></div><div class="ev-row"><span class="ev-d">12-11</span><span class="ev-s s-accepted">accepted</span><span class="ev-c">TC-20261211-005</span><span class="ev-o">CS</span><span class="ev-w">机器验收完成，可解锁下游</span></div><div class="ev-row"><span class="ev-d">12-11</span><span class="ev-s s-verified">verified</span><span class="ev-c">TC-20261211-005</span><span class="ev-o">CS</span><span class="ev-w">验收通过</span></div><div class="ev-row"><span class="ev-d">12-11</span><span class="ev-s s-dispatched">dispatched</span><span class="ev-c">TC-20261211-005</span><span class="ev-o">CS</span><span class="ev-w">派发 TC-20261211-005.md</span></div><div class="ev-row"><span class="ev-d">12-11</span><span class="ev-s s-closed">closed</span><span class="ev-c">TC-20261211-004</span><span class="ev-o">QA</span><span class="ev-w">内部产出：验收即关闭</span></div><div class="ev-row"><span class="ev-d">12-11</span><span class="ev-s s-accepted">accepted</span><span class="ev-c">TC-20261211-004</span><span class="ev-o">QA</span><span class="ev-w">机器验收完成，可解锁下游</span></div><div class="ev-row"><span class="ev-d">12-11</span><span class="ev-s s-verified">verified</span><span class="ev-c">TC-20261211-004</span><span class="ev-o">QA</span><span class="ev-w">验收通过</span></div><div class="ev-row"><span class="ev-d">12-11</span><span class="ev-s s-dispatched">dispatched</span><span class="ev-c">TC-20261211-004</span><span class="ev-o">QA</span><span class="ev-w">派发 TC-20261211-004.md</span></div><div class="ev-row"><span class="ev-d">12-11</span><span class="ev-s s-closed">closed</span><span class="ev-c">TC-20261211-003</span><span class="ev-o">LEG</span><span class="ev-w">内部产出：验收即关闭</span></div><div class="ev-row"><span class="ev-d">12-11</span><span class="ev-s s-accepted">accepted</span><span class="ev-c">TC-20261211-003</span><span class="ev-o">LEG</span><span class="ev-w">机器验收完成，可解锁下游</span></div><div class="ev-row"><span class="ev-d">12-11</span><span class="ev-s s-verified">verified</span><span class="ev-c">TC-20261211-003</span><span class="ev-o">LEG</span><span class="ev-w">验收通过</span></div><div class="ev-row"><span class="ev-d">12-11</span><span class="ev-s s-dispatched">dispatched</span><span class="ev-c">TC-20261211-003</span><span class="ev-o">LEG</span><span class="ev-w">派发 TC-20261211-003.md</span></div><div class="ev-row"><span class="ev-d">12-11</span><span class="ev-s s-closed">closed</span><span class="ev-c">TC-20261211-002</span><span class="ev-o">DATA</span><span class="ev-w">内部产出：验收即关闭</span></div><div class="ev-row"><span class="ev-d">12-11</span><span class="ev-s s-accepted">accepted</span><span class="ev-c">TC-20261211-002</span><span class="ev-o">DATA</span><span class="ev-w">机器验收完成，可解锁下游</span></div><div class="ev-row"><span class="ev-d">12-11</span><span class="ev-s s-verified">verified</span><span class="ev-c">TC-20261211-002</span><span class="ev-o">DATA</span><span class="ev-w">验收通过</span></div><div class="ev-row"><span class="ev-d">12-11</span><span class="ev-s s-dispatched">dispatched</span><span class="ev-c">TC-20261211-002</span><span class="ev-o">DATA</span><span class="ev-w">派发 TC-20261211-002.md</span></div><div class="ev-row"><span class="ev-d">12-11</span><span class="ev-s s-closed">closed</span><span class="ev-c">TC-20261211-001</span><span class="ev-o">PM</span><span class="ev-w">内部产出：验收即关闭</span></div><div class="ev-row"><span class="ev-d">12-11</span><span class="ev-s s-accepted">accepted</span><span class="ev-c">TC-20261211-001</span><span class="ev-o">PM</span><span class="ev-w">机器验收完成，可解锁下游</span></div><div class="ev-row"><span class="ev-d">12-11</span><span class="ev-s s-verified">verified</span><span class="ev-c">TC-20261211-001</span><span class="ev-o">PM</span><span class="ev-w">验收通过</span></div><div class="ev-row"><span class="ev-d">12-11</span><span class="ev-s s-dispatched">dispatched</span><span class="ev-c">TC-20261211-001</span><span class="ev-o">PM</span><span class="ev-w">派发 TC-20261211-001.md</span></div></div>
+
+<div class="legend">
+判据：<b>在干</b>=有已派发的卡且未超 2 天；<b>停滞</b>=派发超过 2 天且产出零变化；
+<b>被卡</b>=只有 blocked 卡、自己没有在手的活；<b>已交付</b>=全部卡验收/关闭；<b>空闲</b>=一张卡都没有。<br>
+产出心跳：取该人所有产出文件的<b>最新 mtime</b>。≤10 分钟 <code>刚有产出</code>，≤24 小时 <code>24 小时内</code>，
+更久 <code>超过 24 小时</code>，无产出文件 <code>○</code>。心跳不是「页面在刷新」——页面每秒都在刷，
+但文件没变就说明活停了，这两件事必须分开。<br>
+卡点归因：<code>signer 待填</code>→人（AIP）；<code>依赖未验收</code>→上游卡的 owner；
+<code>blocked_by 非空</code>→unblock_owner。未到执行日不算卡点，那是排期不是阻塞。<br>
+「已交」= 派发之后产出指纹变了的件数 / 应交件数。文件本来就在不算交付——
+基线表 xlsx 既是输入又是输出，按「存在」算会把没动过的卡显示成已交。
+</div>
+
+<footer>数据源：docs/orchestration/state.json（编排状态机）+ docs/taskcards/*.md（卡定义）+ agents/*.md（角色）。
+本页只读，不写状态；状态推进归 orchestrator.py cycle。<br>
+静态：<code>python3 assets/board.py --html</code>　｜　实时：<code>python3 assets/serve_board.py</code>
+（SSE 推送，数据源一变就推，不用轮询整页）</footer>
+</div>
+
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer"></aside>
+<script id="snap" type="application/json">{"date": "2026-12-11", "generated_at": "2026-12-11 21:25", "server_time": 1796995526.178, "stall_days": 2, "kpi": {"working": 0, "stalled": 0, "held_cards": 5, "held_people": 5, "idle": 7, "done": 3, "need_human": 0, "landed": 5, "outputs": 5}, "rows": [{"code": "CS", "status": "blocked", "frag": {"badge": "<span class=\"badge b-blocked\"><i><\/i>被卡<\/span>", "chips": "<span class=\"chip\">TC-20261211-005<\/span><span class=\"chip\">TC-20261215-001<\/span>", "blocker": "<span class=\"blank\">—<\/span>", "pct": "<span class=\"num full\">1/1<\/span>", "next": "等下一轮 cycle"}, "title": "客服应答 Agent", "tier": "执行层", "desc": "客服应答 Agent", "last_touch": 1796994107.98, "heartbeat": "warm", "hb": "● 23 分钟前有产出", "waiting_on": [], "blocking": ["DATA"], "next": "等下一轮 cycle", "cards": [{"id": "TC-20261211-005", "state": "closed", "date": "2026-12-11", "goal": "100 条工单的问题分类体系，供 D06 双人独立分类并算一致率", "why": "内部产出：验收即关闭", "stall_days": 0, "landed": 1, "outputs": 1, "is_gate": false, "blockers": [], "files": [{"path": "docs/diag/工单问题分类体系_v0.1.md", "exists": true, "size": 12820, "mtime": 1796994107.98, "mtime_iso": "2026-12-11 21:01:47", "changed": true}], "history": [{"date": "2026-12-11", "state": "dispatched", "why": "派发 TC-20261211-005.md"}, {"date": "2026-12-11", "state": "verified", "why": "验收通过"}, {"date": "2026-12-11", "state": "accepted", "why": "机器验收完成，可解锁下游"}, {"date": "2026-12-11", "state": "closed", "why": "内部产出：验收即关闭"}]}, {"id": "TC-20261215-001", "state": "blocked", "date": "2026-12-15", "goal": "交付客服问答（B 流）诊断表 v1.0 + 100 条工单问题分布表", "why": "未到执行日 2026-12-15", "stall_days": null, "landed": null, "outputs": 1, "is_gate": true, "blockers": [], "files": [{"path": "docs/diag/诊断表_B_客服问答_v1.0.md", "exists": false, "size": 0, "mtime": null, "mtime_iso": null, "changed": false}], "history": [{"date": "2026-12-11", "state": "blocked", "why": "签字人未落实: '（待填：客服负责人姓名）'"}]}]}, {"code": "DATA", "status": "blocked", "frag": {"badge": "<span class=\"badge b-blocked\"><i><\/i>被卡<\/span>", "chips": "<span class=\"chip\">TC-20261211-002<\/span><span class=\"chip\">TC-20261217-001<\/span>", "blocker": "<b>OPS、CS、AP<\/b>：TC-20261214-001、TC-20261215-001、TC-20261216-001 未验收", "pct": "<span class=\"num full\">1/1<\/span>", "next": "等上游 → 可派发（12-11）"}, "title": "数据复算 Agent", "tier": "执行层", "desc": "数据复算 Agent", "last_touch": 1796994310.854, "heartbeat": "warm", "hb": "● 20 分钟前有产出", "waiting_on": ["AP", "CS", "OPS"], "blocking": ["CTO"], "next": "等上游 → 可派发（12-11）", "cards": [{"id": "TC-20261211-002", "state": "closed", "date": "2026-12-11", "goal": "三条工作流的数据提取清单，业务方拿到就能导，不需要二次解释", "why": "内部产出：验收即关闭", "stall_days": 0, "landed": 1, "outputs": 1, "is_gate": false, "blockers": [], "files": [{"path": "docs/diag/数据提取清单_v0.1.md", "exists": true, "size": 13885, "mtime": 1796994310.854, "mtime_iso": "2026-12-11 21:05:10", "changed": true}], "history": [{"date": "2026-12-11", "state": "dispatched", "why": "派发 TC-20261211-002.md"}, {"date": "2026-12-11", "state": "verified", "why": "验收通过"}, {"date": "2026-12-11", "state": "accepted", "why": "机器验收完成，可解锁下游"}, {"date": "2026-12-11", "state": "closed", "why": "内部产出：验收即关闭"}]}, {"id": "TC-20261217-001", "state": "blocked", "date": "2026-12-17", "goal": "三条流基线采样回填，产出可复算的基线表 v1.0 与不做什么清单", "why": "依赖未交付：TC-20261214-001, TC-20261215-001, TC-20261216-001", "stall_days": null, "landed": null, "outputs": 2, "is_gate": true, "blockers": [{"card": "TC-20261217-001", "kind": "dep", "who": "OPS、CS、AP", "what": "TC-20261214-001、TC-20261215-001、TC-20261216-001 未验收", "due": "—", "by_machine": false}], "files": [{"path": "assets/基线表_v1.0.xlsx", "exists": true, "size": 27244, "mtime": 1796903633.37, "mtime_iso": "2026-12-10 19:53:53", "changed": false}, {"path": "docs/diag/基线表_交付说明_v1.0.md", "exists": false, "size": 0, "mtime": null, "mtime_iso": null, "changed": false}], "history": [{"date": "2026-12-11", "state": "blocked", "why": "依赖未交付：TC-20261214-001, TC-20261215-001, TC-20261216-001"}]}]}, {"code": "AP", "status": "blocked", "frag": {"badge": "<span class=\"badge b-blocked\"><i><\/i>被卡<\/span>", "chips": "<span class=\"chip\">TC-20261216-001<\/span>", "blocker": "<span class=\"blank\">—<\/span>", "pct": "<span class=\"blank\">—<\/span>", "next": "未到执行日 12-16，到期自动派发"}, "title": "AP 异常对账 Agent", "tier": "专项执行（C", "desc": "AP 异常对账 Agent", "last_touch": null, "heartbeat": "none", "hb": "○ 尚无产出", "waiting_on": [], "blocking": ["DATA"], "next": "未到执行日 12-16，到期自动派发", "cards": [{"id": "TC-20261216-001", "state": "blocked", "date": "2026-12-16", "goal": "交付 AP 异常对账（C 流）诊断表 v1.0 + 异常类型清单", "why": "未到执行日 2026-12-16", "stall_days": null, "landed": null, "outputs": 1, "is_gate": true, "blockers": [], "files": [{"path": "docs/diag/诊断表_C_AP 异常对账_v1.0.md", "exists": false, "size": 0, "mtime": null, "mtime_iso": null, "changed": false}], "history": [{"date": "2026-12-11", "state": "blocked", "why": "签字人未落实: '（待填：财务/AP 负责人姓名）'"}]}]}, {"code": "CTO", "status": "blocked", "frag": {"badge": "<span class=\"badge b-blocked\"><i><\/i>被卡<\/span>", "chips": "<span class=\"chip\">TC-20261218-001<\/span>", "blocker": "<b>DATA<\/b>：TC-20261217-001 未验收", "pct": "<span class=\"blank\">—<\/span>", "next": "等上游 → 可派发（12-18）"}, "title": "CTO Agent", "tier": "参谋层", "desc": "CTO Agent", "last_touch": null, "heartbeat": "none", "hb": "○ 尚无产出", "waiting_on": ["DATA"], "blocking": [], "next": "等上游 → 可派发（12-18）", "cards": [{"id": "TC-20261218-001", "state": "blocked", "date": "2026-12-18", "goal": "四来源判断出选型结论表，明确先做哪条、另两条为什么不做", "why": "依赖未交付：TC-20261217-001", "stall_days": null, "landed": null, "outputs": 1, "is_gate": true, "blockers": [{"card": "TC-20261218-001", "kind": "dep", "who": "DATA", "what": "TC-20261217-001 未验收", "due": "—", "by_machine": false}], "files": [{"path": "docs/选型结论表_v1.0.md", "exists": false, "size": 0, "mtime": null, "mtime_iso": null, "changed": false}], "history": [{"date": "2026-12-11", "state": "blocked", "why": "依赖未交付：TC-20261217-001"}]}]}, {"code": "OPS", "status": "blocked", "frag": {"badge": "<span class=\"badge b-blocked\"><i><\/i>被卡<\/span>", "chips": "<span class=\"chip\">TC-20261214-001<\/span>", "blocker": "<span class=\"blank\">—<\/span>", "pct": "<span class=\"blank\">—<\/span>", "next": "1 项前提待落实（12-13） → 可派发（12-14）"}, "title": "运营业务 Agent", "tier": "执行层", "desc": "运营业务 Agent", "last_touch": null, "heartbeat": "none", "hb": "○ 尚无产出", "waiting_on": [], "blocking": ["DATA"], "next": "1 项前提待落实（12-13） → 可派发（12-14）", "cards": [{"id": "TC-20261214-001", "state": "blocked", "date": "2026-12-14", "goal": "交付 Listing 上架质检（A 流）诊断表 v1.0，凑齐 G0 所需的三条工作流诊断证据之一", "why": "未到执行日 2026-12-14", "stall_days": null, "landed": null, "outputs": 1, "is_gate": true, "blockers": [], "files": [{"path": "docs/diag/诊断表_A_Listing 上架质检_v1.0.md", "exists": false, "size": 0, "mtime": null, "mtime_iso": null, "changed": false}], "history": [{"date": "2026-12-11", "state": "blocked", "why": "签字人未落实: '运营负责人（姓名待填）'"}]}]}, {"code": "LEG", "status": "done", "frag": {"badge": "<span class=\"badge b-done\"><i><\/i>已交付<\/span>", "chips": "<span class=\"chip\">TC-20261211-003<\/span>", "blocker": "<span class=\"blank\">—<\/span>", "pct": "<span class=\"num full\">1/1<\/span>", "next": "全部交付完毕，无待办"}, "title": "合规法务 Agent", "tier": "执行层", "desc": "合规法务 Agent", "last_touch": 1796994042.242, "heartbeat": "warm", "hb": "● 24 分钟前有产出", "waiting_on": [], "blocking": [], "next": "全部交付完毕，无待办", "cards": [{"id": "TC-20261211-003", "state": "closed", "date": "2026-12-11", "goal": "客服工单与发票台账导出前的脱敏与合规要求，让 D06/D07 的导出一次过", "why": "内部产出：验收即关闭", "stall_days": 0, "landed": 1, "outputs": 1, "is_gate": false, "blockers": [], "files": [{"path": "docs/数据脱敏要求_v0.1.md", "exists": true, "size": 10294, "mtime": 1796994042.242, "mtime_iso": "2026-12-11 21:00:42", "changed": true}], "history": [{"date": "2026-12-11", "state": "dispatched", "why": "派发 TC-20261211-003.md"}, {"date": "2026-12-11", "state": "verified", "why": "验收通过"}, {"date": "2026-12-11", "state": "accepted", "why": "机器验收完成，可解锁下游"}, {"date": "2026-12-11", "state": "closed", "why": "内部产出：验收即关闭"}]}]}, {"code": "PM", "status": "done", "frag": {"badge": "<span class=\"badge b-done\"><i><\/i>已交付<\/span>", "chips": "<span class=\"chip\">TC-20261211-001<\/span>", "blocker": "<span class=\"blank\">—<\/span>", "pct": "<span class=\"num full\">1/1<\/span>", "next": "全部交付完毕，无待办"}, "title": "PM Agent", "tier": "执行层", "desc": "PM Agent", "last_touch": 1796994310.853, "heartbeat": "warm", "hb": "● 20 分钟前有产出", "waiting_on": [], "blocking": [], "next": "全部交付完毕，无待办", "cards": [{"id": "TC-20261211-001", "state": "closed", "date": "2026-12-11", "goal": "三条工作流各一份可直接照着问的访谈提纲，D05 现场不现编", "why": "内部产出：验收即关闭", "stall_days": 0, "landed": 1, "outputs": 1, "is_gate": false, "blockers": [], "files": [{"path": "docs/diag/访谈提纲_ABC_v0.1.md", "exists": true, "size": 13633, "mtime": 1796994310.853, "mtime_iso": "2026-12-11 21:05:10", "changed": true}], "history": [{"date": "2026-12-11", "state": "dispatched", "why": "派发 TC-20261211-001.md"}, {"date": "2026-12-11", "state": "verified", "why": "验收通过"}, {"date": "2026-12-11", "state": "accepted", "why": "机器验收完成，可解锁下游"}, {"date": "2026-12-11", "state": "closed", "why": "内部产出：验收即关闭"}]}]}, {"code": "QA", "status": "done", "frag": {"badge": "<span class=\"badge b-done\"><i><\/i>已交付<\/span>", "chips": "<span class=\"chip\">TC-20261211-004<\/span>", "blocker": "<span class=\"blank\">—<\/span>", "pct": "<span class=\"num full\">1/1<\/span>", "next": "全部交付完毕，无待办"}, "title": "QA Agent", "tier": "参谋层", "desc": "QA Agent", "last_touch": 1796994317.887, "heartbeat": "warm", "hb": "● 20 分钟前有产出", "waiting_on": [], "blocking": [], "next": "全部交付完毕，无待办", "cards": [{"id": "TC-20261211-004", "state": "closed", "date": "2026-12-11", "goal": "诊断表 A/B/C 每一格的取证方式，以及\"注定填不上\"的格子清单", "why": "内部产出：验收即关闭", "stall_days": 0, "landed": 1, "outputs": 1, "is_gate": false, "blockers": [], "files": [{"path": "docs/diag/取证矩阵_v0.1.md", "exists": true, "size": 21333, "mtime": 1796994317.887, "mtime_iso": "2026-12-11 21:05:17", "changed": true}], "history": [{"date": "2026-12-11", "state": "dispatched", "why": "派发 TC-20261211-004.md"}, {"date": "2026-12-11", "state": "verified", "why": "验收通过"}, {"date": "2026-12-11", "state": "accepted", "why": "机器验收完成，可解锁下游"}, {"date": "2026-12-11", "state": "closed", "why": "内部产出：验收即关闭"}]}]}, {"code": "CEO", "status": "idle", "frag": {"badge": "<span class=\"badge b-idle\"><i><\/i>空闲<\/span>", "chips": "<span class=\"blank\">—<\/span>", "blocker": "<span class=\"blank\">—<\/span>", "pct": "<span class=\"blank\">—<\/span>", "next": "—"}, "title": "CEO Agent", "tier": "参谋层", "desc": "CEO Agent", "last_touch": null, "heartbeat": "none", "hb": "○ 尚无产出", "waiting_on": [], "blocking": [], "next": "—", "cards": []}, {"code": "CFO", "status": "idle", "frag": {"badge": "<span class=\"badge b-idle\"><i><\/i>空闲<\/span>", "chips": "<span class=\"blank\">—<\/span>", "blocker": "<span class=\"blank\">—<\/span>", "pct": "<span class=\"blank\">—<\/span>", "next": "—"}, "title": "CFO Agent", "tier": "参谋层", "desc": "CFO Agent", "last_touch": null, "heartbeat": "none", "hb": "○ 尚无产出", "waiting_on": [], "blocking": [], "next": "—", "cards": []}, {"code": "DEV", "status": "idle", "frag": {"badge": "<span class=\"badge b-idle\"><i><\/i>空闲<\/span>", "chips": "<span class=\"blank\">—<\/span>", "blocker": "<span class=\"blank\">—<\/span>", "pct": "<span class=\"blank\">—<\/span>", "next": "—"}, "title": "技术开发 Agent", "tier": "工程技术层", "desc": "技术开发 Agent", "last_touch": null, "heartbeat": "none", "hb": "○ 尚无产出", "waiting_on": [], "blocking": [], "next": "—", "cards": []}, {"code": "LISTING", "status": "idle", "frag": {"badge": "<span class=\"badge b-idle\"><i><\/i>空闲<\/span>", "chips": "<span class=\"blank\">—<\/span>", "blocker": "<span class=\"blank\">—<\/span>", "pct": "<span class=\"blank\">—<\/span>", "next": "—"}, "title": "Listing 质检 Agent", "tier": "执行层", "desc": "Listing 质检 Agent", "last_touch": null, "heartbeat": "none", "hb": "○ 尚无产出", "waiting_on": [], "blocking": [], "next": "—", "cards": []}, {"code": "PLAT", "status": "idle", "frag": {"badge": "<span class=\"badge b-idle\"><i><\/i>空闲<\/span>", "chips": "<span class=\"blank\">—<\/span>", "blocker": "<span class=\"blank\">—<\/span>", "pct": "<span class=\"blank\">—<\/span>", "next": "—"}, "title": "平台工程 Agent", "tier": "工程技术层", "desc": "平台工程 Agent", "last_touch": null, "heartbeat": "none", "hb": "○ 尚无产出", "waiting_on": [], "blocking": [], "next": "—", "cards": []}, {"code": "SOP", "status": "idle", "frag": {"badge": "<span class=\"badge b-idle\"><i><\/i>空闲<\/span>", "chips": "<span class=\"blank\">—<\/span>", "blocker": "<span class=\"blank\">—<\/span>", "pct": "<span class=\"blank\">—<\/span>", "next": "—"}, "title": "运营 SOP Agent", "tier": "执行层", "desc": "运营 SOP Agent", "last_touch": null, "heartbeat": "none", "hb": "○ 尚无产出", "waiting_on": [], "blocking": [], "next": "—", "cards": []}, {"code": "SUP", "status": "idle", "frag": {"badge": "<span class=\"badge b-idle\"><i><\/i>空闲<\/span>", "chips": "<span class=\"blank\">—<\/span>", "blocker": "<span class=\"blank\">—<\/span>", "pct": "<span class=\"blank\">—<\/span>", "next": "—"}, "title": "监工 Agent（SUP）", "tier": "监察线（独立）**——不归业务三层中的任何一层，直接对", "desc": "监工 Agent", "last_touch": null, "heartbeat": "none", "hb": "○ 尚无产出", "waiting_on": [], "blocking": [], "next": "—", "cards": []}], "events": [{"date": "2026-12-11", "state": "blocked", "why": "依赖未交付：TC-20261217-001", "card": "TC-20261218-001", "owner": "CTO"}, {"date": "2026-12-11", "state": "blocked", "why": "依赖未交付：TC-20261214-001, TC-20261215-001, TC-20261216-001", "card": "TC-20261217-001", "owner": "DATA"}, {"date": "2026-12-11", "state": "blocked", "why": "签字人未落实: '（待填：财务/AP 负责人姓名）'", "card": "TC-20261216-001", "owner": "AP"}, {"date": "2026-12-11", "state": "blocked", "why": "签字人未落实: '（待填：客服负责人姓名）'", "card": "TC-20261215-001", "owner": "CS"}, {"date": "2026-12-11", "state": "blocked", "why": "签字人未落实: '运营负责人（姓名待填）'", "card": "TC-20261214-001", "owner": "OPS"}, {"date": "2026-12-11", "state": "closed", "why": "内部产出：验收即关闭", "card": "TC-20261211-005", "owner": "CS"}, {"date": "2026-12-11", "state": "accepted", "why": "机器验收完成，可解锁下游", "card": "TC-20261211-005", "owner": "CS"}, {"date": "2026-12-11", "state": "verified", "why": "验收通过", "card": "TC-20261211-005", "owner": "CS"}, {"date": "2026-12-11", "state": "dispatched", "why": "派发 TC-20261211-005.md", "card": "TC-20261211-005", "owner": "CS"}, {"date": "2026-12-11", "state": "closed", "why": "内部产出：验收即关闭", "card": "TC-20261211-004", "owner": "QA"}, {"date": "2026-12-11", "state": "accepted", "why": "机器验收完成，可解锁下游", "card": "TC-20261211-004", "owner": "QA"}, {"date": "2026-12-11", "state": "verified", "why": "验收通过", "card": "TC-20261211-004", "owner": "QA"}, {"date": "2026-12-11", "state": "dispatched", "why": "派发 TC-20261211-004.md", "card": "TC-20261211-004", "owner": "QA"}, {"date": "2026-12-11", "state": "closed", "why": "内部产出：验收即关闭", "card": "TC-20261211-003", "owner": "LEG"}, {"date": "2026-12-11", "state": "accepted", "why": "机器验收完成，可解锁下游", "card": "TC-20261211-003", "owner": "LEG"}, {"date": "2026-12-11", "state": "verified", "why": "验收通过", "card": "TC-20261211-003", "owner": "LEG"}, {"date": "2026-12-11", "state": "dispatched", "why": "派发 TC-20261211-003.md", "card": "TC-20261211-003", "owner": "LEG"}, {"date": "2026-12-11", "state": "closed", "why": "内部产出：验收即关闭", "card": "TC-20261211-002", "owner": "DATA"}, {"date": "2026-12-11", "state": "accepted", "why": "机器验收完成，可解锁下游", "card": "TC-20261211-002", "owner": "DATA"}, {"date": "2026-12-11", "state": "verified", "why": "验收通过", "card": "TC-20261211-002", "owner": "DATA"}, {"date": "2026-12-11", "state": "dispatched", "why": "派发 TC-20261211-002.md", "card": "TC-20261211-002", "owner": "DATA"}, {"date": "2026-12-11", "state": "closed", "why": "内部产出：验收即关闭", "card": "TC-20261211-001", "owner": "PM"}, {"date": "2026-12-11", "state": "accepted", "why": "机器验收完成，可解锁下游", "card": "TC-20261211-001", "owner": "PM"}, {"date": "2026-12-11", "state": "verified", "why": "验收通过", "card": "TC-20261211-001", "owner": "PM"}, {"date": "2026-12-11", "state": "dispatched", "why": "派发 TC-20261211-001.md", "card": "TC-20261211-001", "owner": "PM"}], "warns": [], "risks": ["2026-12-13（周日）是 TC-20261214-001 的死线，当天没人上班——而 2026-12-14 就是 TC-20261214-001 的执行日，缓冲为 0：今天不办完，那天就开不了工"], "need": [], "horizon": [{"date": "2026-12-11", "dow": "五", "cards": ["TC-20261211-001", "TC-20261211-002", "TC-20261211-003", "TC-20261211-004", "TC-20261211-005"], "people": ["CS", "DATA", "LEG", "PM", "QA"], "human_deadlines": [], "is_today": true}, {"date": "2026-12-12", "dow": "六", "cards": [], "people": [], "human_deadlines": [], "is_today": false}, {"date": "2026-12-13", "dow": "日", "cards": [], "people": [], "human_deadlines": [], "is_today": false}, {"date": "2026-12-14", "dow": "一", "cards": ["TC-20261214-001"], "people": ["OPS"], "human_deadlines": [], "is_today": false}, {"date": "2026-12-15", "dow": "二", "cards": ["TC-20261215-001"], "people": ["CS"], "human_deadlines": [], "is_today": false}, {"date": "2026-12-16", "dow": "三", "cards": ["TC-20261216-001"], "people": ["AP"], "human_deadlines": [], "is_today": false}, {"date": "2026-12-17", "dow": "四", "cards": ["TC-20261217-001"], "people": ["DATA"], "human_deadlines": [], "is_today": false}, {"date": "2026-12-18", "dow": "五", "cards": ["TC-20261218-001"], "people": ["CTO"], "human_deadlines": [], "is_today": false}], "frag": {"todo": "", "alerts": "<div class=\"risk\"><b>排期风险 · 数据没错，但会误期<\/b><div>· 2026-12-13（周日）是 TC-20261214-001 的死线，当天没人上班——而 2026-12-14 就是 TC-20261214-001 的执行日，缓冲为 0：今天不办完，那天就开不了工<\/div><\/div>", "hz": "<h2>未来 8 天负荷<\/h2><div class=\"hz\"><div class=\"row today\"><div class=\"d\">12-11 周五　今天<\/div><div class=\"track\"><span class=\"seg\"><\/span><span class=\"seg\"><\/span><span class=\"seg\"><\/span><span class=\"seg\"><\/span><span class=\"seg\"><\/span><span class=\"who\">CS、DATA、LEG、PM、QA<\/span><\/div><div><\/div><\/div><div class=\"row\"><div class=\"d\">12-12 周六<\/div><div class=\"track\"><span class=\"empty\">无交付<\/span><\/div><div><\/div><\/div><div class=\"row\"><div class=\"d\">12-13 周日<\/div><div class=\"track\"><span class=\"empty\">无交付<\/span><\/div><div><\/div><\/div><div class=\"row\"><div class=\"d\">12-14 周一<\/div><div class=\"track\"><span class=\"seg\"><\/span><span class=\"who\">OPS<\/span><\/div><div><\/div><\/div><div class=\"row\"><div class=\"d\">12-15 周二<\/div><div class=\"track\"><span class=\"seg\"><\/span><span class=\"who\">CS<\/span><\/div><div><\/div><\/div><div class=\"row\"><div class=\"d\">12-16 周三<\/div><div class=\"track\"><span class=\"seg\"><\/span><span class=\"who\">AP<\/span><\/div><div><\/div><\/div><div class=\"row\"><div class=\"d\">12-17 周四<\/div><div class=\"track\"><span class=\"seg\"><\/span><span class=\"who\">DATA<\/span><\/div><div><\/div><\/div><div class=\"row\"><div class=\"d\">12-18 周五<\/div><div class=\"track\"><span class=\"seg\"><\/span><span class=\"who\">CTO<\/span><\/div><div><\/div><\/div><\/div>", "ev": "<div class=\"ev-row\"><span class=\"ev-d\">12-11<\/span><span class=\"ev-s s-blocked\">blocked<\/span><span class=\"ev-c\">TC-20261218-001<\/span><span class=\"ev-o\">CTO<\/span><span class=\"ev-w\">依赖未交付：TC-20261217-001<\/span><\/div><div class=\"ev-row\"><span class=\"ev-d\">12-11<\/span><span class=\"ev-s s-blocked\">blocked<\/span><span class=\"ev-c\">TC-20261217-001<\/span><span class=\"ev-o\">DATA<\/span><span class=\"ev-w\">依赖未交付：TC-20261214-001, TC-20261215-001, TC-20261216-001<\/span><\/div><div class=\"ev-row\"><span class=\"ev-d\">12-11<\/span><span class=\"ev-s s-blocked\">blocked<\/span><span class=\"ev-c\">TC-20261216-001<\/span><span class=\"ev-o\">AP<\/span><span class=\"ev-w\">签字人未落实: &#x27;（待填：财务/AP 负责人姓名）&#x27;<\/span><\/div><div class=\"ev-row\"><span class=\"ev-d\">12-11<\/span><span class=\"ev-s s-blocked\">blocked<\/span><span class=\"ev-c\">TC-20261215-001<\/span><span class=\"ev-o\">CS<\/span><span class=\"ev-w\">签字人未落实: &#x27;（待填：客服负责人姓名）&#x27;<\/span><\/div><div class=\"ev-row\"><span class=\"ev-d\">12-11<\/span><span class=\"ev-s s-blocked\">blocked<\/span><span class=\"ev-c\">TC-20261214-001<\/span><span class=\"ev-o\">OPS<\/span><span class=\"ev-w\">签字人未落实: &#x27;运营负责人（姓名待填）&#x27;<\/span><\/div><div class=\"ev-row\"><span class=\"ev-d\">12-11<\/span><span class=\"ev-s s-closed\">closed<\/span><span class=\"ev-c\">TC-20261211-005<\/span><span class=\"ev-o\">CS<\/span><span class=\"ev-w\">内部产出：验收即关闭<\/span><\/div><div class=\"ev-row\"><span class=\"ev-d\">12-11<\/span><span class=\"ev-s s-accepted\">accepted<\/span><span class=\"ev-c\">TC-20261211-005<\/span><span class=\"ev-o\">CS<\/span><span class=\"ev-w\">机器验收完成，可解锁下游<\/span><\/div><div class=\"ev-row\"><span class=\"ev-d\">12-11<\/span><span class=\"ev-s s-verified\">verified<\/span><span class=\"ev-c\">TC-20261211-005<\/span><span class=\"ev-o\">CS<\/span><span class=\"ev-w\">验收通过<\/span><\/div><div class=\"ev-row\"><span class=\"ev-d\">12-11<\/span><span class=\"ev-s s-dispatched\">dispatched<\/span><span class=\"ev-c\">TC-20261211-005<\/span><span class=\"ev-o\">CS<\/span><span class=\"ev-w\">派发 TC-20261211-005.md<\/span><\/div><div class=\"ev-row\"><span class=\"ev-d\">12-11<\/span><span class=\"ev-s s-closed\">closed<\/span><span class=\"ev-c\">TC-20261211-004<\/span><span class=\"ev-o\">QA<\/span><span class=\"ev-w\">内部产出：验收即关闭<\/span><\/div><div class=\"ev-row\"><span class=\"ev-d\">12-11<\/span><span class=\"ev-s s-accepted\">accepted<\/span><span class=\"ev-c\">TC-20261211-004<\/span><span class=\"ev-o\">QA<\/span><span class=\"ev-w\">机器验收完成，可解锁下游<\/span><\/div><div class=\"ev-row\"><span class=\"ev-d\">12-11<\/span><span class=\"ev-s s-verified\">verified<\/span><span class=\"ev-c\">TC-20261211-004<\/span><span class=\"ev-o\">QA<\/span><span class=\"ev-w\">验收通过<\/span><\/div><div class=\"ev-row\"><span class=\"ev-d\">12-11<\/span><span class=\"ev-s s-dispatched\">dispatched<\/span><span class=\"ev-c\">TC-20261211-004<\/span><span class=\"ev-o\">QA<\/span><span class=\"ev-w\">派发 TC-20261211-004.md<\/span><\/div><div class=\"ev-row\"><span class=\"ev-d\">12-11<\/span><span class=\"ev-s s-closed\">closed<\/span><span class=\"ev-c\">TC-20261211-003<\/span><span class=\"ev-o\">LEG<\/span><span class=\"ev-w\">内部产出：验收即关闭<\/span><\/div><div class=\"ev-row\"><span class=\"ev-d\">12-11<\/span><span class=\"ev-s s-accepted\">accepted<\/span><span class=\"ev-c\">TC-20261211-003<\/span><span class=\"ev-o\">LEG<\/span><span class=\"ev-w\">机器验收完成，可解锁下游<\/span><\/div><div class=\"ev-row\"><span class=\"ev-d\">12-11<\/span><span class=\"ev-s s-verified\">verified<\/span><span class=\"ev-c\">TC-20261211-003<\/span><span class=\"ev-o\">LEG<\/span><span class=\"ev-w\">验收通过<\/span><\/div><div class=\"ev-row\"><span class=\"ev-d\">12-11<\/span><span class=\"ev-s s-dispatched\">dispatched<\/span><span class=\"ev-c\">TC-20261211-003<\/span><span class=\"ev-o\">LEG<\/span><span class=\"ev-w\">派发 TC-20261211-003.md<\/span><\/div><div class=\"ev-row\"><span class=\"ev-d\">12-11<\/span><span class=\"ev-s s-closed\">closed<\/span><span class=\"ev-c\">TC-20261211-002<\/span><span class=\"ev-o\">DATA<\/span><span class=\"ev-w\">内部产出：验收即关闭<\/span><\/div><div class=\"ev-row\"><span class=\"ev-d\">12-11<\/span><span class=\"ev-s s-accepted\">accepted<\/span><span class=\"ev-c\">TC-20261211-002<\/span><span class=\"ev-o\">DATA<\/span><span class=\"ev-w\">机器验收完成，可解锁下游<\/span><\/div><div class=\"ev-row\"><span class=\"ev-d\">12-11<\/span><span class=\"ev-s s-verified\">verified<\/span><span class=\"ev-c\">TC-20261211-002<\/span><span class=\"ev-o\">DATA<\/span><span class=\"ev-w\">验收通过<\/span><\/div><div class=\"ev-row\"><span class=\"ev-d\">12-11<\/span><span class=\"ev-s s-dispatched\">dispatched<\/span><span class=\"ev-c\">TC-20261211-002<\/span><span class=\"ev-o\">DATA<\/span><span class=\"ev-w\">派发 TC-20261211-002.md<\/span><\/div><div class=\"ev-row\"><span class=\"ev-d\">12-11<\/span><span class=\"ev-s s-closed\">closed<\/span><span class=\"ev-c\">TC-20261211-001<\/span><span class=\"ev-o\">PM<\/span><span class=\"ev-w\">内部产出：验收即关闭<\/span><\/div><div class=\"ev-row\"><span class=\"ev-d\">12-11<\/span><span class=\"ev-s s-accepted\">accepted<\/span><span class=\"ev-c\">TC-20261211-001<\/span><span class=\"ev-o\">PM<\/span><span class=\"ev-w\">机器验收完成，可解锁下游<\/span><\/div><div class=\"ev-row\"><span class=\"ev-d\">12-11<\/span><span class=\"ev-s s-verified\">verified<\/span><span class=\"ev-c\">TC-20261211-001<\/span><span class=\"ev-o\">PM<\/span><span class=\"ev-w\">验收通过<\/span><\/div><div class=\"ev-row\"><span class=\"ev-d\">12-11<\/span><span class=\"ev-s s-dispatched\">dispatched<\/span><span class=\"ev-c\">TC-20261211-001<\/span><span class=\"ev-o\">PM<\/span><span class=\"ev-w\">派发 TC-20261211-001.md<\/span><\/div>"}}</script>
+<script>
+(function () {
+'use strict';
+var $ = function (s) { return document.querySelector(s); };
+var $$ = function (s) { return Array.prototype.slice.call(document.querySelectorAll(s)); };
+var SNAP = JSON.parse(document.getElementById('snap').textContent);
+var LIVE = location.protocol !== 'file:';
+var cur = SNAP, prevFrag = {}, filter = null, openCode = null;
+
+function pad(n) { return (n < 10 ? '0' : '') + n; }
+
+function ago(ts) {
+  if (!ts) return null;
+  var d = Math.max(0, Date.now() / 1000 - ts);
+  if (d < 60) return Math.floor(d) + ' 秒前';
+  if (d < 3600) return Math.floor(d / 60) + ' 分钟前';
+  if (d < 86400) return Math.floor(d / 3600) + ' 小时前';
+  return Math.floor(d / 86400) + ' 天前';
+}
+
+function hbClass(ts) {
+  if (!ts) return 'hb-none';
+  var d = Date.now() / 1000 - ts;
+  return d <= 600 ? 'hb-live' : (d <= 86400 ? 'hb-warm' : 'hb-cold');
+}
+
+// 每秒只做三件事：走表、重算「多久没产出」、重算「数据多久没更新」。
+// 这三样都是真值，不是装饰——文件没变，心跳就一定会变冷。
+function tick() {
+  var n = new Date();
+  $('#clock').textContent = pad(n.getHours()) + ':' + pad(n.getMinutes()) + ':' + pad(n.getSeconds());
+  $$('tr[data-code]').forEach(function (tr) {
+    var ts = parseFloat(tr.getAttribute('data-touch') || '') || 0;
+    var box = tr.querySelector('[data-hb]');
+    if (!box) return;
+    box.className = 'hb ' + hbClass(ts);
+    box.textContent = ts ? ('● ' + ago(ts) + '有产出') : '○ 尚无产出';
+  });
+  if (cur && cur.server_time) $('#fresh').textContent = ago(cur.server_time) + '更新';
+}
+
+function setConn(kind, tip) {
+  var el = $('#conn');
+  if (!el) return;
+  el.className = 'conn ' + kind;
+  el.querySelector('b').textContent =
+    ({ live: '实时', static: '静态快照', down: '连接断开' })[kind] || kind;
+  if (tip) el.title = tip;
+}
+
+function esc(s) {
+  var d = document.createElement('div');
+  d.textContent = (s === null || s === undefined) ? '' : String(s);
+  return d.innerHTML;
+}
+
+function applyFrag(map) {
+  Object.keys(map).forEach(function (id) {
+    var el = document.getElementById(id);
+    if (el && el.innerHTML !== map[id]) el.innerHTML = map[id];
+  });
+}
+
+function applyFilter() {
+  $$('tr[data-code]').forEach(function (tr) {
+    tr.hidden = !!filter && tr.getAttribute('data-status') !== filter;
+  });
+  $$('[data-kpi]').forEach(function (el) {
+    var on = !!filter && el.getAttribute('data-status') === filter;
+    el.classList.toggle('on', on);
+  });
+}
+
+function apply(snap, animate) {
+  cur = snap;
+  Object.keys(snap.kpi).forEach(function (k) {
+    var box = document.querySelector('[data-kpi="' + k + '"] [data-n]');
+    if (!box) return;
+    var v = String(snap.kpi[k]);
+    if (box.textContent !== v) {
+      box.textContent = v;
+      if (animate) {
+        var p = box.parentNode;
+        p.classList.add('bump');
+        setTimeout(function () { p.classList.remove('bump'); }, 700);
+      }
+    }
+  });
+  snap.rows.forEach(function (row) {
+    var tr = document.querySelector('tr[data-code="' + row.code + '"]');
+    if (!tr) return;
+    var changed = animate && prevFrag[row.code] &&
+      JSON.stringify(prevFrag[row.code]) !== JSON.stringify(row.frag);
+    Object.keys(row.frag).forEach(function (k) {
+      var cell = tr.querySelector('[data-f="' + k + '"]');
+      if (cell && cell.innerHTML !== row.frag[k]) cell.innerHTML = row.frag[k];
+    });
+    tr.setAttribute('data-status', row.status);
+    tr.setAttribute('data-touch', row.last_touch || '');
+    if (changed) {
+      tr.classList.add('flash');
+      setTimeout(function () { tr.classList.remove('flash'); }, 1500);
+    }
+    prevFrag[row.code] = row.frag;
+  });
+  applyFrag({ 'sec-todo': snap.frag.todo, 'sec-alerts': snap.frag.alerts,
+              'sec-hz': snap.frag.hz, 'ev': snap.frag.ev });
+  applyFilter();
+  if (openCode) openDrawer(openCode);
+  tick();
+}
+
+function openDrawer(code) {
+  var row = null;
+  cur.rows.forEach(function (r) { if (r.code === code) row = r; });
+  if (!row) return;
+  openCode = code;
+  try { history.replaceState(null, '', '#' + code); } catch (_) {}
+  var h = [];
+  h.push('<div class="dr-head"><div><b>' + esc(row.code) + '</b>　' + esc(row.title) +
+         '<div class="dr-sub">' + esc(row.tier) + '　·　心跳 ' + esc(row.hb) + '</div></div>' +
+         '<button class="dr-x" onclick="wbClose()">✕</button></div>');
+  var rel = [];
+  if (row.waiting_on.length) rel.push('在等 <b>' + esc(row.waiting_on.join('、')) + '</b> 交上游');
+  if (row.blocking.length) rel.push('卡着 <b>' + esc(row.blocking.join('、')) + '</b>');
+  if (rel.length) h.push('<div class="dr-rel">' + rel.join('　·　') + '</div>');
+  h.push('<div class="dr-next">下一步：' + esc(row.next) + '</div>');
+  if (!row.cards.length) h.push('<div class="dr-card">没有派给他的卡。</div>');
+  row.cards.forEach(function (c) {
+    h.push('<div class="dr-card"><div class="dr-ct"><span class="chip">' + esc(c.id) + '</span>' +
+           '<span class="st s-' + esc(c.state) + '">' + esc(c.state) + '</span>' +
+           '<span class="dr-date">' + esc(c.date) + (c.is_gate ? '　Gate 产物' : '') + '</span></div>');
+    if (c.goal) h.push('<div class="dr-goal">' + esc(c.goal) + '</div>');
+    if (c.why) h.push('<div class="dr-why">' + esc(c.why) + '</div>');
+    // 谁交数据 / 签字是谁：两个字段，两件事。签字是担责，交数是干活。
+    if (c.data_deliverer || c.signer) {
+      h.push('<div class="dr-rel">' +
+             (c.data_deliverer ? '数据交付：<b>' + esc(c.data_deliverer) + '</b>' : '') +
+             (c.data_deliverer && c.signer ? '　·　' : '') +
+             (c.signer ? '签字：<b>' + esc(c.signer) + '</b>' : '') + '</div>');
+    }
+    if (c.preconditions && c.preconditions.length) {
+      h.push('<div class="dr-lab">前提（不挡派发，逾期转卡点）</div><ul class="dr-bl">');
+      c.preconditions.forEach(function (p) {
+        h.push('<li>' + esc(p.owner) + '：' + esc(p.what) + '（' + esc(p.due) + ' 前' +
+               (p.cleared ? '，已于 ' + esc(p.cleared) + ' 落实'
+                          : (p.late ? '，<b class="dr-late">已逾期</b>' : '，未落实')) + '）</li>');
+      });
+      h.push('</ul>');
+    }
+    if (c.files.length) {
+      h.push('<div class="dr-lab">产出 ' + (c.landed === null ? '—' : c.landed) + '/' + c.outputs + '</div>' +
+             '<table class="dr-files">');
+      c.files.forEach(function (f) {
+        h.push('<tr><td>' + esc(f.path) + '</td><td class="dr-m">' +
+               (f.exists ? esc(f.mtime_iso) + '<br><span class="dr-ago">' + ago(f.mtime) + '</span>'
+                         : '<span class="blank">未生成</span>') +
+               '</td><td class="dr-sz">' +
+               (f.exists ? Math.max(1, Math.round(f.size / 1024)) + ' KB' : '') +
+               (f.changed ? '<span class="dr-chg">已变</span>' : '') + '</td></tr>');
+      });
+      h.push('</table>');
+    }
+    if (c.blockers.length) {
+      h.push('<div class="dr-lab">卡点</div><ul class="dr-bl">');
+      c.blockers.forEach(function (b) {
+        h.push('<li>' + esc(b.who) + '：' + esc(b.what) +
+               (b.due && b.due !== '—' ? '（死线 ' + esc(b.due) + '）' : '') + '</li>');
+      });
+      h.push('</ul>');
+    }
+    if (c.history.length) {
+      h.push('<div class="dr-lab">迁移</div><ol class="dr-hist">');
+      c.history.forEach(function (x) {
+        h.push('<li>' + esc(x.date) + '　' + esc(x.state) + '　' + esc(x.why || '') + '</li>');
+      });
+      h.push('</ol>');
+    }
+    h.push('</div>');
+  });
+  $('#drawer').innerHTML = h.join('');
+  $('#drawer').classList.add('on');
+  $('#scrim').classList.add('on');
+}
+
+window.wbClose = function () {
+  openCode = null;
+  $('#drawer').classList.remove('on');
+  $('#scrim').classList.remove('on');
+  try { history.replaceState(null, '', location.pathname + location.search); } catch (_) {}
+};
+
+// 深链：#OPS 直接打开那个人。贴给别人一句「看 OPS」比截图管用。
+function fromHash() {
+  var h = (location.hash || '').replace(/^#/, '').trim().toUpperCase();
+  if (h) openDrawer(h); else window.wbClose();
+}
+window.addEventListener('hashchange', fromHash);
+
+function connect() {
+  if (!LIVE) {
+    setConn('static', '静态文件没有数据源；用 python3 assets/serve_board.py 起服务即可实时');
+    $('#statichint').hidden = false;
+    return;
+  }
+  if (!window.EventSource) { setConn('down', '浏览器不支持 EventSource'); return; }
+  var es = new EventSource('/api/stream');
+  es.addEventListener('hello', function (e) {
+    var d = {};
+    try { d = JSON.parse(e.data); } catch (_) {}
+    setConn('live', '服务端每 ' + (d.poll || 1.5) + ' 秒查一次数据源，变了才推');
+  });
+  es.addEventListener('snapshot', function (e) {
+    try { apply(JSON.parse(e.data), true); } catch (_) {}
+    setConn('live');
+  });
+  es.onerror = function () {
+    setConn('down', '服务没起来、已停止，或网络断了；EventSource 会自动重连');
+  };
+}
+
+$$('tr[data-code]').forEach(function (tr) {
+  tr.addEventListener('click', function () { openDrawer(tr.getAttribute('data-code')); });
+});
+$('#scrim').addEventListener('click', function () { window.wbClose(); });
+document.addEventListener('keydown', function (e) {
+  if (e.key === 'Escape') window.wbClose();
+});
+$$('[data-kpi]').forEach(function (el) {
+  el.addEventListener('click', function () {
+    var s = el.getAttribute('data-status');
+    if (!s) return;
+    filter = (filter === s) ? null : s;
+    applyFilter();
+  });
+});
+
+apply(SNAP, false);
+setInterval(tick, 1000);
+tick();
+fromHash();
+connect();
+})();
+</script>
+</body></html>

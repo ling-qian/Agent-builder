@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-12",
+ "envelope": "未签（signed_by 为空）→ L-B 只能报备，不得改卡",
+ "envelope_ok": false,
+ "counts": {
+  "L-A": 0,
+  "L-B": 0,
+  "L-C": 0
+ },
+ "actions": [],
+ "drift": []
+}
