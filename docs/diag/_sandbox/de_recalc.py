@@ -5,6 +5,7 @@
     de_recalc.py 路径                  # 读指定目录（真数据放 docs/diag/_real/）
     de_recalc.py 路径 --min 50         # 改样本门槛
     de_recalc.py 路径 --clock-tol 0.3  # 改掐表核对门槛（默认 30%）
+    de_recalc.py 路径 --brief          # 只留件数、合格率、主指标；不印分层明细、不做掐表核对
 
 独立性：只读数据文件，不读 summary.json，不 import 生成脚本；主指标两种算法互校
 （直接均值与品类分层加权）。
@@ -91,8 +92,8 @@ def sums_by_cat(rows, cols):
     return out
 
 
-def section_main(ok_rows):
-    """第二节：主指标两种算法。返回直接均值。"""
+def section_main(ok_rows, brief=False):
+    """第二节：主指标两种算法。返回直接均值。brief 时不印分层明细。"""
     print("\n二、主指标两种算法（合格件）")
     f = [float(r["人工分钟F"]) for r in ok_rows]
     m1 = statistics.mean(f)
@@ -103,6 +104,13 @@ def section_main(ok_rows):
     print(f"  M3 品类分层加权  = {m3:.4f}")
     check(abs(m1 - m3) <= 1e-4, "M1 与 M3 一致（分层加权后收敛）")
     print(f"  中位数 = {statistics.median(f):.1f}　区间 = {min(f):.0f}–{max(f):.0f}")
+    if brief:
+        if len(set(f)) == 1:
+            print(f"\n  分层明细不印：每件都是 {f[0]:.0f} 分，标准差 0，分层后各类一样。")
+        else:
+            print("\n  分层明细不印（--brief）。")
+        return m1
+
     print("\n  分层明细：")
     for c in sorted(by_cat):
         v = by_cat[c]
@@ -236,6 +244,8 @@ def main():
                     help="主表最少件数，默认 50")
     ap.add_argument("--clock-tol", type=float, default=0.30,
                     help="掐表与主表 M1+M2 中位数的差异门槛，默认 0.30（30%%）")
+    ap.add_argument("--brief", action="store_true",
+                    help="只留件数、合格率、主指标；不印分层明细，不做掐表核对")
     args = ap.parse_args()
 
     data_dir = Path(args.data_dir).expanduser().resolve()
@@ -269,10 +279,14 @@ def main():
         print("\n样本不足：一件合格件都没有，算不出单位合格产出耗时。")
         return 0
 
-    m1 = section_main(ok_rows)
+    m1 = section_main(ok_rows, args.brief)
     pooled = section_errors(a)
     section_integrity(a, rework_f)
-    over = section_clock(clock_f, a, args.clock_tol) if clock_f else []
+    if args.brief:
+        print("\n五、掐表核对：跳过（--brief）。")
+        over = []
+    else:
+        over = section_clock(clock_f, a, args.clock_tol) if clock_f else []
     section_handover(data_dir, a, ok_rows, m1, pooled)
 
     good = not FAILED
