@@ -5,6 +5,7 @@
     de_recalc.py                      # 默认读 _sandbox/data
     de_recalc.py 路径                  # 读指定目录（真数据放 docs/diag/_real/）
     de_recalc.py 路径 --min 50         # 改样本门槛
+    de_recalc.py 路径 --clock-tol 0.3  # 改掐表核对门槛（默认 30%）
 
 复算目标：
     1. A 流主指标「单位合格产出耗时」
@@ -91,6 +92,8 @@ def main():
                     help="数据目录，默认 _sandbox/data")
     ap.add_argument("--min", type=int, default=50, dest="min_n",
                     help="主表最少件数，默认 50")
+    ap.add_argument("--clock-tol", type=float, default=0.30,
+                    help="掐表与主表 M1+M2 中位数的差异门槛，默认 0.30（30%%）")
     args = ap.parse_args()
 
     data_dir = Path(args.data_dir).expanduser().resolve()
@@ -187,10 +190,66 @@ def main():
         else:
             print("  [跳过] 返工明细无「件号」列")
 
+    # ── 掐表核对 ────────────────────────────────────
+    stopwatch_flags = []
+    if clock_f is not None:
+        print("\n五、掐表核对（M1+M2，按品类比中位数）")
+        cw = read_rows(clock_f)
+        if not cw:
+            print("  [跳过] 掐表文件为空")
+        else:
+            mcols = [c for c in ("M1撰写分钟", "M2自查分钟") if c in cw[0]]
+            alt = [c for c in ("M1分钟", "M2分钟") if c in cw[0]]
+            if not mcols and alt:
+                mcols = alt
+            if "品类" not in cw[0] or len(mcols) != 2:
+                print(f"  [跳过] 掐表缺列。需要「品类」+ M1撰写分钟 + M2自查分钟；"
+                      f"现有列：{list(cw[0])}")
+            elif "M1M2分钟" not in a[0]:
+                print("  [跳过] 主表无 M1M2分钟 列，无法比对")
+            else:
+                clock = {}
+                for r in cw:
+                    try:
+                        v = float(r[mcols[0]]) + float(r[mcols[1]])
+                    except ValueError:
+                        continue
+                    clock.setdefault(r["品类"], []).append(v)
+                main_m12 = {}
+                for r in a:
+                    try:
+                        main_m12.setdefault(r["品类"], []).append(float(r["M1M2分钟"]))
+                    except ValueError:
+                        continue
+
+                print(f"  {'品类':<6}{'掐表中位':>9}{'n':>4}　{'主表中位':>9}{'n':>4}　{'差异':>8}　判定")
+                for c in sorted(set(clock) | set(main_m12)):
+                    cv, mv = clock.get(c), main_m12.get(c)
+                    if not cv or not mv:
+                        where = "仅掐表有" if cv else "仅主表有"
+                        print(f"  {c:<6}{'—':>9}" if not cv else f"  {c:<6}{statistics.median(cv):>9.1f}",
+                              f"{len(cv or []):>4}　{'—':>9}{'':>4}　{'—':>8}　{where}")
+                        continue
+                    cm = statistics.median(cv)
+                    mm = statistics.median(mv)
+                    diff = (cm - mm) / mm if mm else 0.0
+                    over = abs(diff) > args.clock_tol
+                    print(f"  {c:<6}{cm:>9.1f}{len(cv):>4}　{mm:>9.1f}{len(mv):>4}　{diff:>+7.2%}　"
+                          f"{'超门槛' if over else '在门槛内'}")
+                    if over:
+                        stopwatch_flags.append((c, cm, mm, diff))
+
+                if stopwatch_flags:
+                    print(f"\n  {len(stopwatch_flags)} 个品类差异超过 {args.clock_tol:.0%}，需人工核对："
+                          "要么掐表样本偏小，要么主表 M1M2 不是同一口径（含排队/返工）。")
+                    print("  本条不判 J6，只提示。")
+                else:
+                    print(f"\n  全部品类差异在 {args.clock_tol:.0%} 内。")
+
     # ── 与交付值比对：只对沙盘做 ───────────────────────────
     handover = {"主指标": 43.48, "事实错误率": 0.0289, "样本数": 60, "合格件数": 56}
     if (data_dir / "summary.json").exists():
-        print("\n五、与 AIP 交付值比对（门槛 5%）")
+        print("\n六、与 AIP 交付值比对（门槛 5%）")
         d1 = abs(m1 - handover["主指标"]) / handover["主指标"]
         passed.append(check(len(a) == handover["样本数"] and len(ok_rows) == handover["合格件数"],
                             "样本数与合格件数一致"))
@@ -200,10 +259,13 @@ def main():
             passed.append(check(d2 <= TOL,
                                 f"事实错误率差异 {d2:.4%}（{pooled:.4%} vs {handover['事实错误率']:.2%}）"))
     else:
-        print("\n五、与交付值比对：跳过（真数据目录无交付值可比）")
+        print("\n六、与交付值比对：跳过（真数据目录无交付值可比）")
 
     good = all(passed)
-    print(f"\n六、结论：{'一致，可判 J6 过' if good else str(passed.count(False)) + ' 项不一致，J6 不过'}")
+    print(f"\n七、结论：{'一致，可判 J6 过' if good else str(passed.count(False)) + ' 项不一致，J6 不过'}")
+    if stopwatch_flags:
+        names = "、".join(c for c, *_ in stopwatch_flags)
+        print(f"　另：掐表核对有 {len(stopwatch_flags)} 个品类超门槛（{names}），需人工看，不影响本条结论。")
     return 0 if good else 1
 
 
