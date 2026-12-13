@@ -6,7 +6,8 @@
     de_recalc.py 路径 --min 50         # 改样本门槛
     de_recalc.py 路径 --clock-tol 0.3  # 改掐表核对门槛（默认 30%）
 
-独立性：只读数据文件，不读 summary.json，不 import 生成脚本；主指标三种算法互校。
+独立性：只读数据文件，不读 summary.json，不 import 生成脚本；主指标两种算法互校
+（直接均值与品类分层加权）。
 取样不足门槛（默认 50 件，见 DEC-20261212-001）时只输出「样本不足」，不出指标。
 
 结构：六个小节各一个 section_* 函数，按行序调用；check() 打印并记失败项；
@@ -91,18 +92,15 @@ def sums_by_cat(rows, cols):
 
 
 def section_main(ok_rows):
-    """第二节：主指标三种算法。返回直接均值。"""
-    print("\n二、主指标三种算法（合格件）")
+    """第二节：主指标两种算法。返回直接均值。"""
+    print("\n二、主指标两种算法（合格件）")
     f = [float(r["人工分钟F"]) for r in ok_rows]
     m1 = statistics.mean(f)
-    m2 = sum(f) / len(f)
     by_cat = sums_by_cat(ok_rows, ("人工分钟F",))
     m3 = statistics.mean(statistics.mean(by_cat[r["品类"]]) for r in ok_rows)
 
-    print(f"  M1 直接均值      = {m1:.4f}")
-    print(f"  M2 总和/件数     = {m2:.4f}（{sum(f):.0f}/{len(f)}）")
+    print(f"  M1 直接均值      = {m1:.4f}（{sum(f):.0f}/{len(f)}）")
     print(f"  M3 品类分层加权  = {m3:.4f}")
-    check(abs(m1 - m2) <= 1e-6, "M1 与 M2 一致")
     check(abs(m1 - m3) <= 1e-4, "M1 与 M3 一致（分层加权后收敛）")
     print(f"  中位数 = {statistics.median(f):.1f}　区间 = {min(f):.0f}–{max(f):.0f}")
     print("\n  分层明细：")
