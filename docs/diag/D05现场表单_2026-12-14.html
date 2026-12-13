@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>D05 现场表单 · 2026-12-14</title>
+<style>
+  @page { size: A4 portrait; margin: 12mm 10mm; }
+  * { box-sizing: border-box; }
+  body { font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+         font-size: 10.5pt; line-height: 1.45; color: #111; margin: 0; }
+  .page { page-break-after: always; }
+  .page:last-child { page-break-after: auto; }
+  h1 { font-size: 15pt; margin: 0 0 2mm; }
+  h2 { font-size: 11pt; margin: 5mm 0 2mm; border-left: 3px solid #111; padding-left: 2mm; }
+  .meta { display: flex; gap: 6mm; flex-wrap: wrap; font-size: 9.5pt; margin-bottom: 3mm; }
+  .meta span { white-space: nowrap; }
+  .blank { display: inline-block; border-bottom: 1px solid #333; min-width: 22mm; }
+  .blank.w { min-width: 40mm; }
+  table { width: 100%; border-collapse: collapse; font-size: 9.5pt; }
+  th, td { border: 0.6pt solid #444; padding: 1.6mm 1.2mm; vertical-align: top; }
+  th { background: #f0f0f0; font-weight: 600; }
+  td.c { text-align: center; }
+  .box { font-size: 12pt; }
+  .note { font-size: 8.8pt; color: #333; margin: 2mm 0 0; padding-left: 4mm; }
+  .note li { margin-bottom: 1mm; }
+  .rule { border: 1pt solid #111; padding: 2mm 3mm; margin-top: 3mm; font-size: 9pt; }
+  .rule > b { display: block; margin-bottom: 1mm; }
+  .rule ol, .rule ul { margin: 1mm 0 0; padding-left: 5mm; }
+  .rule li { margin-bottom: 0.8mm; }
+  .sig { margin-top: 6mm; display: flex; gap: 10mm; font-size: 9.5pt; }
+  .tall td { height: 9mm; }
+  @media print { .noprint { display: none; } }
+  .noprint { font-size: 9pt; background: #fffbe6; border: 1px solid #e0c060; padding: 2mm 3mm; margin-bottom: 3mm; }
+</style>
+</head>
+<body>
+
+<div class="page">
+  <div class="noprint">打印设置：A4、纵向、边距默认、缩放 100%。这一行不会被打印。</div>
+  <h1>① A 流现场掐表记录表</h1>
+  <div class="meta">
+    <span>日期 2026-12-14（D05）</span>
+    <span>观察人 <span class="blank"></span></span>
+    <span>被观察人 <span class="blank"></span></span>
+    <span>品类 <span class="blank"></span></span>
+  </div>
+
+  <table class="tall">
+    <tr>
+      <th style="width:6%" class="c">序</th>
+      <th style="width:16%">件号</th>
+      <th style="width:13%">开始<br>时:分</th>
+      <th style="width:13%">初稿保存<br>时:分</th>
+      <th style="width:13%">提交审核<br>时:分</th>
+      <th style="width:12%">等他人<br>（分钟）</th>
+      <th style="width:13%" class="c">含返工</th>
+      <th>备注</th>
+    </tr>
+    <tr><td class="c">1</td><td></td><td></td><td></td><td></td><td></td><td class="c box">☐ 是 ☐ 否</td><td></td></tr>
+    <tr><td class="c">2</td><td></td><td></td><td></td><td></td><td></td><td class="c box">☐ 是 ☐ 否</td><td></td></tr>
+    <tr><td class="c">3</td><td></td><td></td><td></td><td></td><td></td><td class="c box">☐ 是 ☐ 否</td><td></td></tr>
+    <tr><td class="c">4</td><td></td><td></td><td></td><td></td><td></td><td class="c box">☐ 是 ☐ 否</td><td></td></tr>
+    <tr><td class="c">5</td><td></td><td></td><td></td><td></td><td></td><td class="c box">☐ 是 ☐ 否</td><td></td></tr>
+    <tr><td class="c">6</td><td></td><td></td><td></td><td></td><td></td><td class="c box">☐ 是 ☐ 否</td><td></td></tr>
+    <tr><td class="c">7</td><td></td><td></td><td></td><td></td><td></td><td class="c box">☐ 是 ☐ 否</td><td></td></tr>
+    <tr><td class="c">8</td><td></td><td></td><td></td><td></td><td></td><td class="c box">☐ 是 ☐ 否</td><td></td></tr>
+    <tr><td class="c">9</td><td></td><td></td><td></td><td></td><td></td><td class="c box">☐ 是 ☐ 否</td><td></td></tr>
+    <tr><td class="c">10</td><td></td><td></td><td></td><td></td><td></td><td class="c box">☐ 是 ☐ 否</td><td></td></tr>
+    <tr><td class="c">11</td><td></td><td></td><td></td><td></td><td></td><td class="c box">☐ 是 ☐ 否</td><td></td></tr>
+    <tr><td class="c">12</td><td></td><td></td><td></td><td></td><td></td><td class="c box">☐ 是 ☐ 否</td><td></td></tr>
+  </table>
+
+  <h2>当天结束前勾一遍</h2>
+  <table>
+    <tr><td style="width:6%" class="c box">☐</td><td>已掐 <b>≥8 件</b>，每件「开始 / 初稿保存 / 提交审核」三列都有值</td></tr>
+    <tr><td class="c box">☐</td><td>「等他人时长」每件都填了；没有就写 0，不空着</td></tr>
+    <tr><td class="c box">☐</td><td>件号能回查（SKU / 任务号），表上没有客户名、供应商名、价格</td></tr>
+    <tr><td class="c box">☐</td><td>没录屏、没拍照</td></tr>
+    <tr><td class="c box">☐</td><td>件数不足 20：按实际件数报，精度写「<b>±40%</b>」；不写 ±30%</td></tr>
+  </table>
+
+  <div class="rule">
+    <b>选件规则（三条，照着做）</b>
+    <ol>
+      <li>按「当天正在做的下一件」顺序做，<b>不挑好做的</b>。</li>
+      <li>当天没有在制品：取「最近一份被驳回、待返工」的件。</li>
+      <li>两者都没有：写「未观察到」，<b>不编一件</b>。</li>
+    </ol>
+  </div>
+
+  <div class="sig">
+    <span>到场时间 <span class="blank"></span></span>
+    <span>离场时间 <span class="blank"></span></span>
+    <span>合计件数 <span class="blank" style="min-width:14mm"></span> 件</span>
+  </div>
+</div>
+
+<div class="page">
+  <h1>② 5 项「缺」替代口径记录纸</h1>
+  <div class="meta">
+    <span>日期 2026-12-14（D05）</span>
+    <span>时段 09:00–09:20</span>
+    <span>在场 <span class="blank w"></span></span>
+  </div>
+  <div class="note" style="margin-bottom:3mm">
+    这 5 项在清单里标「缺」——不是精度差一点，是<b>指标直接算不出</b>。
+    原 8 项，B 流 3 项已冻结，不再定。勾一个选项，或写一句自己的口径。
+  </div>
+
+  <table class="tall">
+    <tr>
+      <th style="width:5%" class="c">#</th>
+      <th style="width:20%">字段</th>
+      <th style="width:42%">定法（勾一个，或自己写）</th>
+      <th style="width:18%">依据（谁说的 / 哪张表）</th>
+      <th>定不了的原因 / 谁能补</th>
+    </tr>
+    <tr>
+      <td class="c">1</td>
+      <td><b>D2</b><br>提交件数</td>
+      <td class="box">☐ 用「审核事件条数」代替<br>☐ 只报 D1 合格件数，合格率本期不出<br>☐ 其他：<span class="blank w"></span></td>
+      <td></td>
+      <td></td>
+    </tr>
+    <tr>
+      <td class="c">2</td>
+      <td><b>A-04</b><br>提交时间</td>
+      <td class="box">☐ 用提交人当天发送记录<br>☐ 用工单时间近似<br>☐ 都没有：窗口改「驳回通知时间」<br>☐ 其他：<span class="blank w"></span></td>
+      <td></td>
+      <td></td>
+    </tr>
+    <tr>
+      <td class="c">3</td>
+      <td><b>A-07</b><br>驳回次数</td>
+      <td class="box">☐ 用 A-08 原因码条数计<br>☐ 用返工记录人工数<br>☐ 其他：<span class="blank w"></span></td>
+      <td></td>
+      <td></td>
+    </tr>
+    <tr>
+      <td class="c">4</td>
+      <td><b>A-11</b><br>认证号有无</td>
+      <td class="box">☐ 抽 200 条看附件<br>☐ 并入 A-10，不单列<br>☐ 其他：<span class="blank w"></span></td>
+      <td></td>
+      <td></td>
+    </tr>
+    <tr>
+      <td class="c">5</td>
+      <td><b>C-09</b><br>关闭时间</td>
+      <td class="box">☐ 用「最后一次操作时间」近似，注明低估<br>☐ 其他：<span class="blank w"></span></td>
+      <td></td>
+      <td></td>
+    </tr>
+  </table>
+
+  <div class="rule">
+    <b>三条硬规矩</b>
+    <ol>
+      <li><b>不许写「一般都有」。</b>定不了就写「定不了」，并写谁能在什么时候补。</li>
+      <li><b>定不了的不许静默舍弃。</b>从基线表剔除时，表里要写「因无口径剔除」。</li>
+      <li><b>定了当天同步清单。</b><code>数据提取清单_v0.1.md</code> 对应行从「缺」改成实际口径。</li>
+    </ol>
+  </div>
+
+  <div class="rule">
+    <b>没定完怎么办</b>
+    到 09:20 还没定下的，直接勾表里对应的「其他」，写一句默认值。不要为一项拖住访谈。<br>
+    回填时在诊断表 A §2.1 标「当场所定，未复核」。
+  </div>
+
+  <div class="sig">
+    <span>运营主管 <span class="blank w"></span></span>
+    <span>时间 <span class="blank"></span></span>
+    <span>AIP <span class="blank w"></span></span>
+  </div>
+</div>
+
+</body>
+</html>
