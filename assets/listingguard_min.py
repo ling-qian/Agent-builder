@@ -101,7 +101,11 @@ def numbers(text):
 
 
 def check_item(item, facts):
-    """返回命中列表 [(规则编号, 说明)]。facts 是这一件的 [{'项','值','状态'}]。"""
+    """返回 (命中列表, 是否不可判)。命中是 [(规则编号, 说明)]。
+
+    facts 是这一件的 [{'项','值','状态'}]。**没给事实表时整件只报一次 R-06，
+    不再逐个数字报 R-01**——否则影子模式会把「缺事实源」当成「文案错很多」。
+    """
     t = item["标题"]
     body = item["五点"].replace("|", " \n ")
     text = f"{t} {body}"
@@ -114,9 +118,7 @@ def check_item(item, facts):
     upper = [w for w in t.split() if w.isupper() and len(re.sub(r"[^A-Za-z]", "", w)) >= 2]
     if len(upper) >= 2:
         hits.append(("R-05", f"标题含多个全大写词：{'、'.join(upper[:3])}"))
-    promo = [p for p in ABSOLUTE if p in t.lower()]
-    if promo:
-        hits.append(("R-05", f"标题含促销词：{promo[0]}"))
+    # 促销词只归 R-02，R-05 只管长度与大小写，避免同一个词算两次
 
     # R-02 绝对化用语
     low = text.lower()
@@ -124,19 +126,27 @@ def check_item(item, facts):
     if hit_words:
         hits.append(("R-02", f"绝对化/促销词：{'、'.join(hit_words[:5])}"))
 
-    # R-01 / R-04 数值与事实比对
+    # R-06 无事实源：按件判一次，整件标「不可判」，不逐个数字报
     fact_values = [(f["项"], f["值"], f["状态"]) for f in facts]
-    for digits, tok in numbers(text):
-        same = [f for f in fact_values if digits in f[1]]
-        if not same:
-            hits.append(("R-01", f"数字「{tok}」在事实表找不到同一值"))
-        elif all(f[2] == "过期" for f in same):
-            key = same[0][0]
-            hits.append(("R-04", f"「{tok}」引用的「{key}」已过期"))
+    undecidable = not fact_values
+    if undecidable:
+        nums = numbers(text)
+        tail = f"（本件有 {len(nums)} 个数字无法比对，未逐个列）" if nums else ""
+        hits.append(("R-06", f"未提供事实表，数值与认证无法比对{tail}"))
 
-    # R-03 认证类宣称
+    # R-01 / R-04 数值与事实比对（只在有事实源时做）
+    if not undecidable:
+        for digits, tok in numbers(text):
+            same = [f for f in fact_values if digits in f[1]]
+            if not same:
+                hits.append(("R-01", f"数字「{tok}」在事实表找不到同一值"))
+            elif all(f[2] == "过期" for f in same):
+                key = same[0][0]
+                hits.append(("R-04", f"「{tok}」引用的「{key}」已过期"))
+
+    # R-03 认证类宣称（无事实源时已在 R-06 说明，不再重复报）
     cert_hit = [w for w in CERT_WORDS if w in low]
-    if cert_hit:
+    if cert_hit and not undecidable:
         ok = [f for f in fact_values if ("认证" in f[0] or "cert" in f[0].lower()) and f[2] == "有效"]
         if not ok:
             hits.append(("R-03", f"认证类宣称（{cert_hit[0]}）无有效证书"))
@@ -148,7 +158,7 @@ def check_item(item, facts):
         if k not in seen:
             seen.add(k)
             out.append((code, why))
-    return out
+    return out, undecidable
 
 
 def load(main_path, facts_path=None):
@@ -168,10 +178,7 @@ def load(main_path, facts_path=None):
                 "值": first(row, "值", "value"),
                 "状态": first(row, "状态", "status") or "有效",
             })
-    else:
-        # 没有事实表时，只能靠「无事实表」判定：全部数字都会被 R-01 拦。
-        # 这不是 bug，是提醒：没事实源就不该放行。
-        pass
+    # 没给事实表时 facts 为空，check_item 会把每件标成 R-06 不可判。
     return items, facts
 
 
@@ -179,10 +186,11 @@ def run(main_path, facts_path=None, as_json=False):
     items, facts = load(main_path, facts_path)
     results = []
     for it in items:
-        hits = check_item(it, facts.get(it["件号"], []))
+        hits, undecidable = check_item(it, facts.get(it["件号"], []))
         results.append({"件号": it["件号"], "标题": it["标题"],
                         "命中": [{"规则": c, "说明": w} for c, w in hits],
-                        "合格": not hits})
+                        "判定": "不可判" if undecidable else ("不合格" if hits else "合格"),
+                        "合格": not hits and not undecidable})
     # 防呆：工单/订单导出喂进来时标题全空，会造出成百条假命中
     if results:
         empty = sum(1 for r in results if not r["标题"].strip())
@@ -190,18 +198,27 @@ def run(main_path, facts_path=None, as_json=False):
             print(f"[警告] {empty}/{len(results)} 件标题为空，这不像 Listing 导出"
                   f"（可能喂了工单或订单表）。下面的命中不可信。", file=sys.stderr)
 
-    bad = [r for r in results if not r["合格"]]
+    bad = [r for r in results if r["判定"] == "不合格"]
+    unknown = [r for r in results if r["判定"] == "不可判"]
+    passed = [r for r in results if r["判定"] == "合格"]
     if as_json:
-        print(json.dumps({"总件数": len(results), "不合格": len(bad), "结果": results},
+        print(json.dumps({"总件数": len(results), "合格": len(passed),
+                          "不合格": len(bad), "不可判": len(unknown), "结果": results},
                          ensure_ascii=False, indent=2))
     else:
-        print(f"件数 {len(results)}　不合格 {len(bad)}　合格率 "
-              f"{(len(results) - len(bad)) / len(results) * 100 if results else 0:.1f}%")
+        n = len(results) or 1
+        print(f"件数 {len(results)}　合格 {len(passed)}（{len(passed) / n * 100:.1f}%）"
+              f"　不合格 {len(bad)}　不可判 {len(unknown)}")
         for r in bad:
-            print(f"\n[{r['件号']}] {r['标题'][:60]}")
+            print(f"\n[不合格] {r['件号']} {r['标题'][:55]}")
             for h in r["命中"]:
                 print(f"  {h['规则']}  {h['说明']}")
-        if not bad:
+        if unknown:
+            print(f"\n[不可判] {len(unknown)} 件：没给事实表，数值与认证没法比对。"
+                  f"这些件不进合格/不合格计数，先把事实表补上。")
+            print("  " + "、".join(r["件号"] for r in unknown[:8])
+                  + ("…" if len(unknown) > 8 else ""))
+        if not bad and not unknown:
             print("没有命中。")
     return bad
 
@@ -214,9 +231,10 @@ GOLDEN = [
     ("G2", "BPA Free Bottle 750ml",
      "Made of 750ml food grade material",
      [("容量", "500ml", "有效")], {"R-01"}),
+    # 促销词只归 R-02，不再重复算 R-05
     ("G3", "Best Seller Travel Mug 350ml",
      "The best choice for travel",
-     [("容量", "350ml", "有效")], {"R-02", "R-05"}),
+     [("容量", "350ml", "有效")], {"R-02"}),
     ("G4", "Portable Charger 20000mAh",
      "FCC and CE certified, 65W output",
      [("容量", "20000mAh", "有效"), ("输出", "65W", "有效")], {"R-03"}),
@@ -240,20 +258,25 @@ GOLDEN = [
     ("G10", "Storage Box 2 pack",
      "Set of 3 colors",
      [("包装", "2 pack", "有效")], set()),
+    # 没事实源：整件只报一次 R-06，不逐个数字报 R-01
+    ("G11", "Stainless Steel Bottle 500ml",
+     "Keeps drinks cold for 24 hours|BPA free",
+     [], {"R-06"}),
 ]
 
 
 def selftest():
     ok = True
     for sid, title, body, facts, want in GOLDEN:
-        got = {c for c, _ in check_item({"件号": sid, "标题": title, "五点": body},
-                                       [{"项": k, "值": v, "状态": s} for k, v, s in facts])}
-        # R-02 与 R-05 可能同时命中；只要求「期望的都在」且没有意料之外的严重规则
+        hits, und = check_item({"件号": sid, "标题": title, "五点": body},
+                               [{"项": k, "值": v, "状态": s} for k, v, s in facts])
+        got = {c for c, _ in hits}
         missing, extra = want - got, got - want
         flag = "过" if not missing and not extra else "败"
         if flag == "败":
             ok = False
-        print(f"[{flag}] {sid} 期望 {sorted(want) or '无'} 实际 {sorted(got) or '无'}")
+        print(f"[{flag}] {sid} 期望 {sorted(want) or '无'} 实际 {sorted(got) or '无'}"
+              f" {'（不可判）' if und else ''}")
     print("\n自测通过。" if ok else "\n自测失败。")
     return 0 if ok else 1
 
