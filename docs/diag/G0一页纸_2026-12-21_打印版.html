@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>G0 结论一页纸 · 2026-12-21（打印版）</title>
+<style>
+  @page { size: A4 portrait; margin: 12mm 11mm; }
+  * { box-sizing: border-box; }
+  body { font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+         font-size: 9.6pt; line-height: 1.45; color: #111; margin: 0; }
+  .page { page-break-after: always; }
+  .page:last-child { page-break-after: auto; }
+  h1 { font-size: 15pt; margin: 0 0 1mm; }
+  h2 { font-size: 10.6pt; margin: 4mm 0 1.6mm; border-left: 3px solid #111; padding-left: 2mm; }
+  .meta { font-size: 8.8pt; color: #333; margin-bottom: 2mm; }
+  .verdict { border: 1.2pt solid #111; padding: 2.4mm 3mm; margin: 2mm 0 3mm; font-size: 10pt; }
+  .verdict b { display: block; margin-bottom: 1mm; }
+  table { width: 100%; border-collapse: collapse; font-size: 8.8pt; }
+  th, td { border: 0.6pt solid #444; padding: 1.1mm 1.4mm; vertical-align: top; }
+  th { background: #f0f0f0; font-weight: 600; }
+  td.c { text-align: center; }
+  ol, ul { margin: 1mm 0 0; padding-left: 5mm; }
+  li { margin-bottom: 0.7mm; }
+  .warn { border: 1pt solid #111; padding: 2mm 3mm; margin-top: 2.5mm; }
+  .warn > b { display: block; margin-bottom: 1mm; }
+  .sig { margin-top: 4mm; width: 100%; border-collapse: collapse; font-size: 8.8pt; }
+  .sig td { height: 9mm; }
+  .noprint { font-size: 8.6pt; background: #fffbe6; border: 1px solid #e0c060; padding: 1.6mm 2.4mm; margin-bottom: 2.4mm; }
+  .foot { font-size: 8pt; color: #555; margin-top: 3mm; }
+  @media print { .noprint { display: none; } }
+</style>
+</head>
+<body>
+
+<div class="page">
+  <div class="noprint">打印：A4 纵向、边距默认、缩放 100%。这一行不会被打印。</div>
+
+  <h1>G0 结论一页纸 · A 流（Listing 上架质检）</h1>
+  <div class="meta">
+    门期 D12 · 2026-12-21　编制 AIP　版本 v0.1（12-13 预填）　
+    依据：诊断表 A v1.0、跑通判定 A v1.0、基线表交付说明 v1.0、行业基准说明
+  </div>
+
+  <div class="verdict">
+    <b>一句话结论</b>
+    流程已跑通，数字还不能用。建议 G0 只批「范围与流程」，不批提效结论；
+    降幅等真数据与现场（或自记）耗时到位后，在 G1 判。
+  </div>
+
+  <h2>一、每个数是什么性质</h2>
+  <table>
+    <tr><th style="width:34%">数</th><th style="width:20%">值</th><th style="width:20%">性质</th><th>来源</th></tr>
+    <tr><td>样本量（沙盘）</td><td>60 件</td><td><b>仿真</b></td><td>沙盘生成脚本</td></tr>
+    <tr><td>合格率（沙盘）</td><td>93.3%</td><td><b>仿真</b></td><td>同上</td></tr>
+    <tr><td>单位合格产出耗时（沙盘）</td><td>43.48 分/件</td><td><b>仿真</b></td><td>同上</td></tr>
+    <tr><td>事实错误率（沙盘）</td><td>2.89%（5/173）</td><td><b>仿真</b></td><td>同上</td></tr>
+    <tr><td>单件全成本（沙盘）</td><td>32.6 元</td><td><b>仿真</b>（含时薪 45 元假设）</td><td>同上</td></tr>
+    <tr><td>合格率（行业基准）</td><td>91.0%（252/277）</td><td><b>半实测</b>：文案真实，判定规则是我定的</td><td>公开 CC0 店铺表</td></tr>
+    <tr><td>单位合格产出耗时（行业基准）</td><td>32.00 分/件</td><td><b>纯假设</b>：18+4+10 相加，标准差 0</td><td>行业基准脚本参数</td></tr>
+    <tr><td>事实错误率（行业基准）</td><td>算不出</td><td>—</td><td>公开数据没有抽查字段</td></tr>
+    <tr><td>驳回可被规则判定（沙盘）</td><td>17/17</td><td><b>仿真</b></td><td>诊断表 A §3.1</td></tr>
+    <tr><td>真数据件数</td><td><b>0</b></td><td>—</td><td>真数据目录为空</td></tr>
+  </table>
+
+  <h2>二、这批数能说明什么</h2>
+  <ol>
+    <li>口径能落地：分子分母逐字段定义，两套数据都能算出主指标。</li>
+    <li>复算能独立：换一套算法得同一数，沙盘差异 0.0049%。</li>
+    <li>规则够用：91.0% 的同行文案能过 4 条规则，说明规则不苛刻。</li>
+    <li>选型方向站得住：驳回集中在数值与词表，规则先行的判断没被推翻。</li>
+  </ol>
+
+  <div class="warn">
+    <b>三、说明不了什么（会上必须讲）</b>
+    <ol>
+      <li><b>不能说明能提效 40%。</b>没有任何一个数是本店实测时长。</li>
+      <li><b>不能说明基线是 43.48 或 32.00。</b>前者仿真，后者假设相加。</li>
+      <li><b>不能进 G1 的降幅判定。</b>缺真数据、缺耗时记录、缺返工明细。</li>
+      <li>行业基准与真数据可能差很多。假设值若与实测差 30% 以上，本页结论重写。</li>
+    </ol>
+  </div>
+</div>
+
+<div class="page">
+  <h1>G0 请拍板三件</h1>
+
+  <table>
+    <tr><th style="width:5%" class="c">#</th><th style="width:52%">事项</th><th>建议</th></tr>
+    <tr><td class="c">1</td><td>范围：只做 A 流，B 砍、C 转流程建议</td>
+        <td>批准（B 流已于 12-13 冻结，产出留档不删）</td></tr>
+    <tr><td class="c">2</td><td>结论口径：G0 不判降幅，G1 再判三个数</td>
+        <td>批准</td></tr>
+    <tr><td class="c">3</td><td>交数：谁交采样主表、返工明细、耗时记录，哪天交</td>
+        <td>当场定；无现场时改走自记时间戳（十题问卷 + 登记四列），不再等会议</td></tr>
+  </table>
+
+  <p style="margin:2mm 0 0"><b>另需确认：KPI 是否加返工工时。</b>不加，试点期降幅无法归因，G1 只能判「测不出」。
+  三种改法与代价见附件《KPI 改动提案》。</p>
+
+  <h2>四、签字（代签要写明代签与授权）</h2>
+  <table class="sig">
+    <tr><th style="width:16%">角色</th><th style="width:40%">签什么</th><th style="width:26%">代号</th><th>日期</th></tr>
+    <tr><td>OPS</td><td>六项基线口径复核（12-13 已代签，本人未确认）</td><td></td><td></td></tr>
+    <tr><td>老板</td><td>批准范围与「不判降幅」；KPI 选项 A / B / C</td><td></td><td></td></tr>
+    <tr><td>AIP</td><td>流程与口径对本页负责</td><td>AIP</td><td>2026-12-13</td></tr>
+  </table>
+
+  <h2>五、门结论</h2>
+  <table>
+    <tr><td style="width:26%" class="c">☐ 通过</td><td style="width:34%" class="c">☐ 有条件通过（条件：________）</td><td class="c">☐ 不通过</td></tr>
+  </table>
+
+  <div class="warn">
+    <b>提醒：三个数怎么判（G1，2027-01-19）</b>
+    <ol>
+      <li>降幅：≤26.1 分/件（相对基线降 40%）才过；基线口径未定前不判。</li>
+      <li>事实错误率：0 放行（每批 ≥20 条抽查）。</li>
+      <li>单件全成本：不高于基线。返工工时未记录时，此项写「测不出」。</li>
+    </ol>
+    两个站不住，就不进 G2。
+  </div>
+
+  <div class="foot">
+    配套：G0 纪要模板（签字在同一份）、代签台账、KPI 改动提案、人工边界清单、不做什么清单。
+    本页所有数与性质以 12-21 当天材料为准；真数据到位后重填数字，不换结构。
+  </div>
+</div>
+
+</body>
+</html>
