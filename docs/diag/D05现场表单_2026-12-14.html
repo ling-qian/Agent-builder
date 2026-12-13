@@ -21,6 +21,7 @@
   th { background: #f0f0f0; font-weight: 600; }
   td.c { text-align: center; }
   .box { font-size: 12pt; }
+  .box.sm { font-size: 9pt; white-space: nowrap; }
   .note { font-size: 8.8pt; color: #333; margin: 2mm 0 0; padding-left: 4mm; }
   .note li { margin-bottom: 1mm; }
   .rule { border: 1pt solid #111; padding: 2mm 3mm; margin-top: 3mm; font-size: 9pt; }
@@ -28,7 +29,8 @@
   .rule ol, .rule ul { margin: 1mm 0 0; padding-left: 5mm; }
   .rule li { margin-bottom: 0.8mm; }
   .sig { margin-top: 6mm; display: flex; gap: 10mm; font-size: 9.5pt; }
-  .tall td { height: 9mm; }
+  .tall td { height: 7.4mm; }
+  .tall th { padding: 1.1mm 1mm; }
   @media print { .noprint { display: none; } }
   .noprint { font-size: 9pt; background: #fffbe6; border: 1px solid #e0c060; padding: 2mm 3mm; margin-bottom: 3mm; }
 </style>
@@ -47,33 +49,36 @@
 
   <table class="tall">
     <tr>
-      <th style="width:6%" class="c">序</th>
-      <th style="width:16%">件号</th>
-      <th style="width:13%">开始<br>时:分</th>
-      <th style="width:13%">初稿保存<br>时:分</th>
-      <th style="width:13%">提交审核<br>时:分</th>
-      <th style="width:12%">等他人<br>（分钟）</th>
-      <th style="width:13%" class="c">含返工</th>
+      <th style="width:5%" class="c">序</th>
+      <th style="width:12%">件号</th>
+      <th style="width:9%">品类</th>
+      <th style="width:11%">开始<br>时:分</th>
+      <th style="width:11%">初稿保存<br>时:分</th>
+      <th style="width:11%">提交审核<br>时:分</th>
+      <th style="width:10%">等他人<br>（分钟）</th>
+      <th style="width:11%" class="c">含返工</th>
       <th>备注</th>
     </tr>
-    <tr><td class="c">1</td><td></td><td></td><td></td><td></td><td></td><td class="c box">☐ 是 ☐ 否</td><td></td></tr>
-    <tr><td class="c">2</td><td></td><td></td><td></td><td></td><td></td><td class="c box">☐ 是 ☐ 否</td><td></td></tr>
-    <tr><td class="c">3</td><td></td><td></td><td></td><td></td><td></td><td class="c box">☐ 是 ☐ 否</td><td></td></tr>
-    <tr><td class="c">4</td><td></td><td></td><td></td><td></td><td></td><td class="c box">☐ 是 ☐ 否</td><td></td></tr>
-    <tr><td class="c">5</td><td></td><td></td><td></td><td></td><td></td><td class="c box">☐ 是 ☐ 否</td><td></td></tr>
-    <tr><td class="c">6</td><td></td><td></td><td></td><td></td><td></td><td class="c box">☐ 是 ☐ 否</td><td></td></tr>
-    <tr><td class="c">7</td><td></td><td></td><td></td><td></td><td></td><td class="c box">☐ 是 ☐ 否</td><td></td></tr>
-    <tr><td class="c">8</td><td></td><td></td><td></td><td></td><td></td><td class="c box">☐ 是 ☐ 否</td><td></td></tr>
-    <tr><td class="c">9</td><td></td><td></td><td></td><td></td><td></td><td class="c box">☐ 是 ☐ 否</td><td></td></tr>
-    <tr><td class="c">10</td><td></td><td></td><td></td><td></td><td></td><td class="c box">☐ 是 ☐ 否</td><td></td></tr>
-    <tr><td class="c">11</td><td></td><td></td><td></td><td></td><td></td><td class="c box">☐ 是 ☐ 否</td><td></td></tr>
-    <tr><td class="c">12</td><td></td><td></td><td></td><td></td><td></td><td class="c box">☐ 是 ☐ 否</td><td></td></tr>
+    <tr><td class="c">1</td><td></td><td></td><td></td><td></td><td></td><td></td><td class="c box sm">☐是 ☐否</td><td></td></tr>
+    <tr><td class="c">2</td><td></td><td></td><td></td><td></td><td></td><td></td><td class="c box sm">☐是 ☐否</td><td></td></tr>
+    <tr><td class="c">3</td><td></td><td></td><td></td><td></td><td></td><td></td><td class="c box sm">☐是 ☐否</td><td></td></tr>
+    <tr><td class="c">4</td><td></td><td></td><td></td><td></td><td></td><td></td><td class="c box sm">☐是 ☐否</td><td></td></tr>
+    <tr><td class="c">5</td><td></td><td></td><td></td><td></td><td></td><td></td><td class="c box sm">☐是 ☐否</td><td></td></tr>
+    <tr><td class="c">6</td><td></td><td></td><td></td><td></td><td></td><td></td><td class="c box sm">☐是 ☐否</td><td></td></tr>
+    <tr><td class="c">7</td><td></td><td></td><td></td><td></td><td></td><td></td><td class="c box sm">☐是 ☐否</td><td></td></tr>
+    <tr><td class="c">8</td><td></td><td></td><td></td><td></td><td></td><td></td><td class="c box sm">☐是 ☐否</td><td></td></tr>
+    <tr><td class="c">9</td><td></td><td></td><td></td><td></td><td></td><td></td><td class="c box sm">☐是 ☐否</td><td></td></tr>
+    <tr><td class="c">10</td><td></td><td></td><td></td><td></td><td></td><td></td><td class="c box sm">☐是 ☐否</td><td></td></tr>
+    <tr><td class="c">11</td><td></td><td></td><td></td><td></td><td></td><td></td><td class="c box sm">☐是 ☐否</td><td></td></tr>
+    <tr><td class="c">12</td><td></td><td></td><td></td><td></td><td></td><td></td><td class="c box sm">☐是 ☐否</td><td></td></tr>
   </table>
 
   <h2>当天结束前勾一遍</h2>
   <table>
     <tr><td style="width:6%" class="c box">☐</td><td>已掐 <b>≥8 件</b>，每件「开始 / 初稿保存 / 提交审核」三列都有值</td></tr>
     <tr><td class="c box">☐</td><td>「等他人时长」每件都填了；没有就写 0，不空着</td></tr>
+    <tr><td class="c box">☐</td><td>等他人不是 0 的，备注写清「等谁、在撰写段还是自查段」——不然 M1／M2 切分会错</td></tr>
+    <tr><td class="c box">☐</td><td>每行「品类」都填了，不靠表头那个</td></tr>
     <tr><td class="c box">☐</td><td>件号能回查（SKU / 任务号），表上没有客户名、供应商名、价格</td></tr>
     <tr><td class="c box">☐</td><td>没录屏、没拍照</td></tr>
     <tr><td class="c box">☐</td><td>件数不足 20：按实际件数报，精度写「<b>±40%</b>」；不写 ±30%</td></tr>
