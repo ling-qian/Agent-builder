@@ -137,9 +137,19 @@ def section_integrity(a, rework_f):
 
     parts = ("M1M2分钟", "M3审核分钟", "M4返工分钟")
     if all(c in a[0] for c in parts):
-        bad = [r["件号"] for r in a
-               if abs(sum(float(r[c]) for c in parts) - float(r["人工分钟F"])) > 0.01]
+        bad, blank = [], 0
+        for r in a:
+            try:
+                total = sum(float(r[c]) for c in parts)
+                f = float(r["人工分钟F"])
+            except ValueError:
+                blank += 1  # 空值或非数字，跳过，不当成 0
+                continue
+            if abs(total - f) > 0.01:
+                bad.append(r["件号"])
         check(not bad, f"F 等于三段之和（不一致 {len(bad)} 行）")
+        if blank:
+            skip(f"{blank} 行的三段列或 F 为空值，未参与核对")
     else:
         skip("主表无三段列，无法核对 F 的构成")
 
@@ -172,6 +182,7 @@ def section_clock(clock_f, rows, tol):
     print(f"  {'品类':<6}{'掐表中位':>9}{'n':>4}　{'主表中位':>9}{'n':>4}　{'差异':>8}　判定")
 
     over = []
+    compared = 0
     for c in sorted(set(clock) | set(main)):
         cv, mv = clock.get(c), main.get(c)
         if not cv or not mv:
@@ -183,6 +194,7 @@ def section_clock(clock_f, rows, tol):
         cm, mm = statistics.median(cv), statistics.median(mv)
         diff = (cm - mm) / mm
         over_cat = abs(diff) > tol
+        compared += 1
         print(f"  {c:<6}{cm:>9.1f}{len(cv):>4}　{mm:>9.1f}{len(mv):>4}　"
               f"{diff:>+7.2%}　{'超门槛' if over_cat else '在门槛内'}")
         if over_cat:
@@ -192,8 +204,10 @@ def section_clock(clock_f, rows, tol):
         print(f"\n  {len(over)} 个品类差异超过 {tol:.0%}，需人工核对："
               "要么掐表样本偏小，要么主表 M1M2 不是同一口径（含排队/返工）。")
         print("  本条不判 J6，只提示。")
-    else:
+    elif compared:
         print(f"\n  全部品类差异在 {tol:.0%} 内。")
+    else:
+        print("\n  没有可比的品类：两边品类名一个都对不上，未做核对。")
     return over
 
 
