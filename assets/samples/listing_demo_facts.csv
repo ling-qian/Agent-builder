@@ -1,0 +1,7 @@
+件号,事实项,值,来源,状态
+DEMO-001,容量,500ml,spec_demo.pdf p.1,有效
+DEMO-001,保冷,24 小时,lab_demo.pdf p.2,有效
+DEMO-002,容量,500ml,spec_demo.pdf p.1,有效
+DEMO-003,容量,350ml,spec_demo.pdf p.1,有效
+DEMO-004,容量,20000mAh,spec_demo.pdf p.1,有效
+DEMO-004,输出,65W,spec_demo.pdf p.2,有效
