@@ -19,7 +19,8 @@
     R-04 引用的事实已过期
     R-05 标题格式（过短 / 全大写 / 促销词）
 
-退出码：0 跑完（不论有没有命中），2 输入读不到。--strict 时有不合格件返回 1。
+退出码：0 跑完（不论有没有命中），2 输入读不到。
+--strict 时有不合格件、**或有不可判（R-06）件**，返回 1：缺事实源不算通过。
 """
 
 import argparse
@@ -220,7 +221,7 @@ def run(main_path, facts_path=None, as_json=False):
                   + ("…" if len(unknown) > 8 else ""))
         if not bad and not unknown:
             print("没有命中。")
-    return bad
+    return bad, unknown
 
 
 GOLDEN = [
@@ -298,8 +299,9 @@ def main():
     if not Path(a.csv).is_file():
         print(f"[错] 找不到文件：{a.csv}")
         return 2
-    bad = run(a.csv, a.facts, a.json)
-    return 1 if (a.strict and bad) else 0
+    bad, unknown = run(a.csv, a.facts, a.json)
+    # --strict：缺事实源的件也算不通过。不可判不等于合格。
+    return 1 if (a.strict and (bad or unknown)) else 0
 
 
 if __name__ == "__main__":

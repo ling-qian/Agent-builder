@@ -1,0 +1,46 @@
+#!/bin/sh
+# 提交前检查。装法（在 ai-program/ 下跑一次）：
+#   cp assets/hooks/pre-commit .git/hooks/pre-commit && chmod +x .git/hooks/pre-commit
+# 跳过（确实要临时跳过时）：git commit --no-verify
+#
+# 查两件：
+#   1. 规则校验自测（listingguard_min.py --selftest）
+#   2. 交件日期没被写回「已定」（check_commit_dates.py）
+# 会改文件的格式化类检查不放这里：钩子不该悄悄改内容。
+
+set -e
+
+ROOT=$(git rev-parse --show-toplevel)
+cd "$ROOT"
+
+PY=${PY:-}
+if [ -z "$PY" ]; then
+  if [ -x "/Users/tom/.workbuddy/binaries/python/versions/3.13.12/bin/python3" ]; then
+    PY="/Users/tom/.workbuddy/binaries/python/versions/3.13.12/bin/python3"
+  else
+    PY=python3
+  fi
+fi
+
+fail=0
+
+printf '== 规则校验自测 ==\n'
+if ! "$PY" assets/listingguard_min.py --selftest; then
+  echo "[失败] 规则自测没过，先修规则再提交。"
+  fail=1
+fi
+
+printf '\n== 交件日期检查 ==\n'
+if ! "$PY" assets/check_commit_dates.py; then
+  echo "[失败] 有 12-18 / 12-20 被写成「已定」的地方。"
+  fail=1
+fi
+
+if [ "$fail" -ne 0 ]; then
+  echo
+  echo "提交已阻止。修好后重试；确实要跳过用 git commit --no-verify。"
+  exit 1
+fi
+
+echo
+echo "钩子检查通过。"
