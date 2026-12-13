@@ -41,6 +41,15 @@ ABSOLUTE = [
 
 CERT_WORDS = ["certified", "certificate", "fda", "ce mark", "ul listed", "认证", "证书"]
 
+# 「100% cotton」是成分说明，不是违规宣称。公开样本里 60 件全栽在这里，所以单判。
+MATERIAL_WORDS = (
+    "cotton", "wool", "polyester", "leather", "silk", "bamboo", "linen", "merino",
+    "cashmere", "nylon", "spandex", "rubber", "silicone", "steel", "aluminum",
+    "aluminium", "copper", "brass", "wood", "bamboo", "glass", "ceramic", "paper",
+    "cork", "food grade", "recycled", "organic", "arabica", "beeswax", "soy",
+    "棉", "羊毛", "纤维", "不锈钢", "纯棉",
+)
+
 NUM = re.compile(r"\d+(?:\.\d+)?\s*(?:ml|l|g|kg|w|v|mah|h|cm|mm|inch|in|oz|lb|pcs|片|件|小时|分钟)?", re.I)
 
 
@@ -58,6 +67,20 @@ def first(row, *names):
     return ""
 
 
+def absolute_hits(text):
+    """绝对化词命中。「100% + 材质词」不算。"""
+    low = (text or "").lower()
+    hits = {w for w in ABSOLUTE if w != "100%" and w in low}
+    for m in re.finditer(r"100\s*%", low):
+        tail = low[m.end():m.end() + 24].lstrip()
+        # 「100% combed cotton」中间有修饰词，所以查前 24 字符里有没有材质词
+        if any(re.search(rf"\b{re.escape(x)}", tail) for x in MATERIAL_WORDS):
+            continue
+        hits.add("100%")
+        break
+    return sorted(hits)
+
+
 def numbers(text):
     """取出数字片段（含单位），去掉纯序号类太短的。"""
     out = []
@@ -68,6 +91,10 @@ def numbers(text):
             continue
         digits = re.sub(r"[^\d.]", "", tok)
         if not digits:
+            continue
+        # 裸数字（无单位且不到 3 位，如「2 件」「3 色」）不当参数，减噪声
+        has_unit = bool(re.sub(r"[\d.\s]", "", tok))
+        if not has_unit and len(digits) < 3:
             continue
         out.append((digits, tok))
     return out
@@ -93,7 +120,7 @@ def check_item(item, facts):
 
     # R-02 绝对化用语
     low = text.lower()
-    hit_words = sorted({w for w in ABSOLUTE if w in low})
+    hit_words = absolute_hits(text)
     if hit_words:
         hits.append(("R-02", f"绝对化/促销词：{'、'.join(hit_words[:5])}"))
 
@@ -156,6 +183,13 @@ def run(main_path, facts_path=None, as_json=False):
         results.append({"件号": it["件号"], "标题": it["标题"],
                         "命中": [{"规则": c, "说明": w} for c, w in hits],
                         "合格": not hits})
+    # 防呆：工单/订单导出喂进来时标题全空，会造出成百条假命中
+    if results:
+        empty = sum(1 for r in results if not r["标题"].strip())
+        if empty / len(results) > 0.5:
+            print(f"[警告] {empty}/{len(results)} 件标题为空，这不像 Listing 导出"
+                  f"（可能喂了工单或订单表）。下面的命中不可信。", file=sys.stderr)
+
     bad = [r for r in results if not r["合格"]]
     if as_json:
         print(json.dumps({"总件数": len(results), "不合格": len(bad), "结果": results},
@@ -195,6 +229,17 @@ GOLDEN = [
     ("G7", "LED Desk Lamp 12W",
      "100% flicker free light",
      [("功率", "12W", "有效")], {"R-02"}),
+    # 公开样本里的真实情形：100% 后面跟材质，不算违规
+    ("G8", "Classic Crew T-Shirt 180g",
+     "100% combed cotton, 180 gsm|Relaxed fit",
+     [("克重", "180 gsm", "有效"), ("成分", "100% cotton", "有效")], set()),
+    ("G9", "Travel Pillow 30cm",
+     "100% satisfaction guaranteed",
+     [("尺寸", "30cm", "有效")], {"R-02"}),
+    # 裸数字（2 件 / 3 色）不应当作参数报 R-01
+    ("G10", "Storage Box 2 pack",
+     "Set of 3 colors",
+     [("包装", "2 pack", "有效")], set()),
 ]
 
 
