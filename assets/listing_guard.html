@@ -48,7 +48,7 @@
 <body>
 <header>
   <h1>Listing 上架质检 · 单页工具</h1>
-  <div class="sub">把草稿粘进来，按 6 条规则查一遍，给出改法。不上传、不联网，全在本地浏览器里算。</div>
+  <div class="sub">把草稿粘进来，按 8 条规则查一遍，给出改法。不上传、不联网，全在本地浏览器里算。图片项（R-08）要在导出里查，本页没有图片列。</div>
 </header>
 
 <main>
@@ -77,13 +77,15 @@
     </div>
 
     <details>
-      <summary>6 条规则是什么（点开看）</summary>
+      <summary>8 条规则是什么（点开看）</summary>
       <pre>R-01 数值没有对应事实：草稿里的每个数字都要在事实里找到同项
 R-02 绝对化用语：100%、最好、第一、never、guaranteed 等
 R-03 认证类宣称：说认证/FDA/CE，但认证栏没有有效记录
 R-04 引用的事实已过期（事实里标「过期」）
-R-05 标题格式：过短、全大写、促销词
-R-06 不可判：信息不足，不猜，转人工</pre>
+R-05 标题格式：过短、超 200 字符、全大写、促销词
+R-06 不可判：信息不足，不猜，转人工
+R-07 政策类宣称：cures / treats / prevents / better than 等，改稿后可能仍需申诉
+R-08 图片：主图缺失、长边低于 1000 像素（需导出里有图片列，本页不查）</pre>
     </details>
   </section>
 
@@ -97,6 +99,7 @@ R-06 不可判：信息不足，不猜，转人工</pre>
 const ABSOLUTE = ["100%","最好","第一","绝对","永不","终生","国家级","guaranteed","never","always","perfect","best seller","bestseller","#1","no.1","number one","top rated","cheapest","free shipping","on sale","hot deal","fda approved","limited time","order now","today only"];
 const CERT = ["certified","certificate","fda","ce mark","ul listed","认证","证书","ce"];
 const MATERIAL = ["cotton","wool","polyester","leather","silk","bamboo","linen","steel","stainless","aluminum","silicone","wood","glass","ceramic","paper","organic","棉","羊毛","不锈钢","纯棉","纤维"];
+const POLICY = ["cures","treats","prevents","heals","clinically proven","doctor recommended","better than","#1 rated","fda cleared","medical grade","治愈","治疗","根治","优于","临床证明"];
 const PROMO = ["sale","discount","deal","free","促销","特价","包邮"];
 const NUM = /\d+(?:\.\d+)?\s*(?:ml|l|g|kg|w|v|mah|h|cm|mm|inch|in|oz|lb|pcs|片|件|小时|分钟|卷|层)?/gi;
 
@@ -188,6 +191,16 @@ function check() {
       why: "标题不许带促销语。", fix: `把「${w}」删掉，促销信息放 A+ 或活动页。` }); });
   }
 
+  // R-05 标题长度上限（平台硬限 200 字符）
+  if (title.length > 200) { bad++; cards.push({ level: "bad", rule: "R-05", title: `标题 ${title.length} 字符，超上限 200`, hint: "平台会压制，先删修饰词再提交。" }); }
+
+  // R-07 政策类宣称
+  POLICY.forEach(w => {
+    if (new RegExp(`(?<![a-z])${w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?![a-z])`).test(low)) {
+      bad++; cards.push({ level: "bad", rule: "R-07", title: `政策类宣称：${w}`, hint: "这属政策类，改稿后可能仍需申诉，先找主管。" });
+    }
+  });
+
   // R-06 不可判
   if (facts.length === 0) { human++; cards.push({ level: "warn", rule: "R-06", title: "没有事实表，判不了",
     why: "所有数值与认证都无从核对。", fix: "至少填三条事实（规格、尺寸、材质），再查一次。" }); }
@@ -202,7 +215,7 @@ function check() {
 
   if (cards.length === 0) {
     document.getElementById("out").innerHTML =
-      '<div class="card ok"><span class="tag ok">通过</span><b>6 条规则没抓到问题。</b>' +
+      '<div class="card ok"><span class="tag ok">通过</span><b>文字部分没被抓到问题（图片项需在导出里查）。</b>' +
       '<div class="why">这只代表规则没抓到，不代表平台一定过。发布前仍要人看一眼。</div></div>';
     return;
   }

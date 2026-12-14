@@ -17,7 +17,9 @@
     R-02 绝对化用语（词表命中）
     R-03 认证类宣称缺有效证（说 certified/FDA/CE，但事实表没有有效认证项）
     R-04 引用的事实已过期
-    R-05 标题格式（过短 / 全大写 / 促销词）
+    R-05 标题格式（过短 / 超 200 字符 / 全大写）
+    R-07 政策类宣称（cures/treats/prevents/better than 这类，改稿不够，可能要申诉）
+    R-08 图片（主图缺失 / 长边 <1000 像素）；导出没有图片列时本项不判
 
 退出码：0 跑完（不论有没有命中），2 输入读不到。
 --strict 时有不合格件、**或有不可判（R-06）件**，返回 1：缺事实源不算通过。
@@ -42,6 +44,18 @@ ABSOLUTE = [
 ]
 
 CERT_WORDS = ["certified", "certificate", "fda", "ce mark", "ul listed", "认证", "证书"]
+
+# 政策类宣称：与 R-02（绝对化/促销）分开，因为这类改稿后仍可能要申诉，处理路径不同。
+# 已知局限：按词命中，「prevents slipping」这种正常说法也会报，由人复核。
+POLICY_WORDS = [
+    "cures", "treats", "prevents", "heals", "clinically proven", "doctor recommended",
+    "better than", "#1 rated", "fda cleared", "medical grade",
+    "治愈", "治疗", "根治", "优于", "临床证明",
+]
+
+# 平台硬限：标题 200 字符；图片长边至少 1000 像素。
+TITLE_MAX = 200
+IMAGE_MIN_SIDE = 1000
 
 # 「100% cotton」是成分说明，不是违规宣称。公开样本里 60 件全栽在这里，所以单判。
 MATERIAL_WORDS = (
@@ -122,6 +136,10 @@ def check_item(item, facts):
         hits.append(("R-05", f"标题含多个全大写词：{'、'.join(upper[:3])}"))
     # 促销词只归 R-02，R-05 只管长度与大小写，避免同一个词算两次
 
+    # R-05 标题长度上限（平台硬限 200 字符，超了会被压制）
+    if len(t) > TITLE_MAX:
+        hits.append(("R-05", f"标题 {len(t)} 字符，超平台上限 {TITLE_MAX}"))
+
     # R-02 绝对化用语
     low = text.lower()
     hit_words = absolute_hits(text)
@@ -153,6 +171,25 @@ def check_item(item, facts):
         if not ok:
             hits.append(("R-03", f"认证类宣称（{cert_hit[0]}）无有效证书"))
 
+    # R-07 政策类宣称
+    policy_hit = [w for w in POLICY_WORDS if re.search(rf"(?<![a-z]){re.escape(w)}(?![a-z])", low)]
+    if policy_hit:
+        hits.append(("R-07", f"政策类宣称：{'、'.join(policy_hit[:3])}（改稿后可能仍需申诉）"))
+
+    # R-08 图片：导出没有图片列时跳过，不硬判
+    main_img = (item.get("主图") or "").strip()
+    side_raw = (item.get("图片长边") or "").strip()
+    if "主图" in item or "图片长边" in item:
+        if "主图" in item and not main_img:
+            hits.append(("R-08", "主图字段为空"))
+        if side_raw:
+            try:
+                side = int(float(re.sub(r"[^\d.]", "", side_raw)))
+            except ValueError:
+                side = None
+            if side is not None and side < IMAGE_MIN_SIDE:
+                hits.append(("R-08", f"图片长边 {side} 像素，低于 {IMAGE_MIN_SIDE}"))
+
     # 去重，保序
     seen, out = set(), []
     for code, why in hits:
@@ -166,11 +203,17 @@ def check_item(item, facts):
 def load(main_path, facts_path=None):
     items = []
     for row in read_csv(main_path):
-        items.append({
+        it = {
             "件号": first(row, "件号", "SKU", "sku", "id"),
             "标题": first(row, "标题", "title", "Title", "name"),
             "五点": first(row, "五点", "描述", "body", "description", "Description"),
-        })
+        }
+        # 图片列可选：有列才判，没列就留空，不硬做
+        img = first(row, "主图", "主图URL", "main_image", "image")
+        side = first(row, "图片长边", "长边", "long_side", "image_long_side")
+        if img or side:
+            it["主图"], it["图片长边"] = img, side
+        items.append(it)
     facts = {}
     if facts_path:
         for row in read_csv(facts_path):
@@ -199,6 +242,10 @@ def run(main_path, facts_path=None, as_json=False):
         if empty / len(results) > 0.5:
             print(f"[警告] {empty}/{len(results)} 件标题为空，这不像 Listing 导出"
                   f"（可能喂了工单或订单表）。下面的命中不可信。", file=sys.stderr)
+    # 图片项要看导出里有没有图片列。没有就明说「未检查」，不当作合格。
+    img_known = sum(1 for it in items if "主图" in it or "图片长边" in it)
+    if items and img_known == 0:
+        print("[提示] 导出里没有主图/长边列，R-08 图片项本次未检查。", file=sys.stderr)
 
     bad = [r for r in results if r["判定"] == "不合格"]
     unknown = [r for r in results if r["判定"] == "不可判"]
@@ -264,14 +311,40 @@ GOLDEN = [
     ("G11", "Stainless Steel Bottle 500ml",
      "Keeps drinks cold for 24 hours|BPA free",
      [], {"R-06"}),
+    # 标题超 200 字符（平台硬限）
+    ("G12", ("Compact " * 30).strip(),
+     "Holds 350ml",
+     [("容量", "350ml", "有效")], {"R-05"}),
+    # 政策类宣称：与 R-02 分开报
+    ("G13", "Relief Balm 30ml",
+     "Cures headaches in minutes",
+     [("容量", "30ml", "有效")], {"R-07"}),
+    ("G14", "Travel Mug 350ml",
+     "Better than other brands for heat retention",
+     [("容量", "350ml", "有效")], {"R-07"}),
+    # 图片：缺主图 / 长边不足 / 合格
+    ("G15", "Ceramic Mug 350ml",
+     "Holds 350ml",
+     [("容量", "350ml", "有效")], {"R-08"},
+     {"主图": "", "图片长边": "2000"}),
+    ("G16", "Ceramic Mug 350ml",
+     "Holds 350ml",
+     [("容量", "350ml", "有效")], {"R-08"},
+     {"主图": "https://example.com/a.jpg", "图片长边": "800"}),
+    ("G17", "Ceramic Mug 350ml",
+     "Holds 350ml",
+     [("容量", "350ml", "有效")], set(),
+     {"主图": "https://example.com/a.jpg", "图片长边": "2000"}),
 ]
 
 
 def selftest():
     ok = True
-    for sid, title, body, facts, want in GOLDEN:
-        hits, und = check_item({"件号": sid, "标题": title, "五点": body},
-                               [{"项": k, "值": v, "状态": s} for k, v, s in facts])
+    for case in GOLDEN:
+        sid, title, body, facts, want = case[:5]
+        imgs = case[5] if len(case) > 5 else {}
+        item = {"件号": sid, "标题": title, "五点": body, **imgs}
+        hits, und = check_item(item, [{"项": k, "值": v, "状态": s} for k, v, s in facts])
         got = {c for c, _ in hits}
         missing, extra = want - got, got - want
         flag = "过" if not missing and not extra else "败"
