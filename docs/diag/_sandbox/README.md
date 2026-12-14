@@ -16,6 +16,10 @@
 
 ## 二、生成与复算
 
+> 真数据回来后用 `fill_baseline.py` 回填基线表（先 `--dry` 再写），
+> 自记时刻用 `make_clock_from_log.py` 转成掐表 CSV。两者都不改原件。
+
+
 ```bash
 /Users/tom/.workbuddy/binaries/python/versions/3.13.12/bin/python3 \
     docs/diag/_sandbox/gen_sandbox_data.py
