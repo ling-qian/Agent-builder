@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Listing 上架质检 · 单页工具</title>
+<style>
+  :root { --ink:#111; --line:#d5d5d5; --bg:#faf9f7; --bad:#b3261e; --warn:#8a5a00; --ok:#1b6b3a; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:15px/1.55 "PingFang SC","Hiragino Sans GB",system-ui,sans-serif; color:var(--ink); background:var(--bg); }
+  header { padding:20px 24px 14px; border-bottom:1px solid var(--line); background:#fff; }
+  h1 { margin:0 0 4px; font-size:19px; }
+  .sub { color:#555; font-size:13px; }
+  main { display:grid; grid-template-columns: 1fr 1fr; gap:0; min-height:calc(100vh - 86px); }
+  section { padding:18px 22px; }
+  section + section { border-left:1px solid var(--line); background:#fff; }
+  h2 { font-size:14px; margin:0 0 10px; letter-spacing:.02em; }
+  label { display:block; font-size:13px; color:#444; margin:12px 0 4px; }
+  textarea, input[type=text] { width:100%; padding:9px 10px; border:1px solid var(--line); border-radius:6px; font:13px/1.5 ui-monospace,Menlo,monospace; background:#fff; }
+  textarea { min-height:78px; resize:vertical; }
+  #facts { min-height:150px; }
+  .row { display:flex; gap:10px; align-items:center; margin-top:14px; flex-wrap:wrap; }
+  button { padding:9px 16px; border-radius:6px; border:1px solid var(--ink); background:var(--ink); color:#fff; font-size:14px; cursor:pointer; }
+  button.ghost { background:#fff; color:var(--ink); }
+  button:hover { opacity:.88; }
+  .stat { font-size:13px; color:#444; }
+  .card { border:1px solid var(--line); border-radius:8px; padding:11px 13px; margin-bottom:10px; background:#fff; }
+  .card.bad { border-left:4px solid var(--bad); }
+  .card.warn { border-left:4px solid var(--warn); }
+  .card.ok { border-left:4px solid var(--ok); }
+  .tag { display:inline-block; font-size:11px; padding:1px 7px; border-radius:10px; background:#eee; margin-right:6px; }
+  .tag.bad { background:#fde8e6; color:var(--bad); }
+  .tag.warn { background:#fdf1d8; color:var(--warn); }
+  .tag.ok { background:#e6f3ea; color:var(--ok); }
+  .why { font-size:12.5px; color:#555; margin-top:5px; }
+  .fix { font-size:13px; margin-top:7px; padding:7px 9px; background:#f6f6f4; border-radius:5px; }
+  .fix b { font-weight:600; }
+  .hint { font-size:12.5px; color:#666; margin-top:10px; }
+  details { margin-top:16px; font-size:13px; }
+  @media (max-width: 860px) {
+    main { grid-template-columns: 1fr; }
+    section + section { border-left:0; border-top:1px solid var(--line); }
+  }
+  summary { cursor:pointer; color:#333; }
+  pre { background:#f6f6f4; padding:10px; border-radius:6px; overflow:auto; font-size:12px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Listing 上架质检 · 单页工具</h1>
+  <div class="sub">把草稿粘进来，按 6 条规则查一遍，给出改法。不上传、不联网，全在本地浏览器里算。</div>
+</header>
+
+<main>
+  <section>
+    <h2>一、草稿</h2>
+    <label>标题（最多 200 字符）</label>
+    <textarea id="title" placeholder="例如：HB-23 抽取式厨房纸 12 卷装"></textarea>
+
+    <label>五点描述（一行一条，或用 | 分隔）</label>
+    <textarea id="bullets" placeholder="5 层加厚|承重 10 kg|免安装|防潮材质|可折叠"></textarea>
+
+    <h2 style="margin-top:20px">二、事实（规格书里有的才算）</h2>
+    <label>每行一条：事实项 = 值　（例如：承重 = 10 kg）</label>
+    <textarea id="facts" placeholder="层数 = 5
+承重 = 10 kg
+材质 = 不锈钢"></textarea>
+
+    <label>认证（有才填，一行一条：CE 认证 2025 有效）</label>
+    <textarea id="certs" placeholder=""></textarea>
+
+    <div class="row">
+      <button id="run">查一遍</button>
+      <button class="ghost" id="demo">填个例子</button>
+      <button class="ghost" id="clear">清空</button>
+      <span class="stat" id="stat"></span>
+    </div>
+
+    <details>
+      <summary>6 条规则是什么（点开看）</summary>
+      <pre>R-01 数值没有对应事实：草稿里的每个数字都要在事实里找到同项
+R-02 绝对化用语：100%、最好、第一、never、guaranteed 等
+R-03 认证类宣称：说认证/FDA/CE，但认证栏没有有效记录
+R-04 引用的事实已过期（事实里标「过期」）
+R-05 标题格式：过短、全大写、促销词
+R-06 不可判：信息不足，不猜，转人工</pre>
+    </details>
+  </section>
+
+  <section>
+    <h2>三、结果</h2>
+    <div id="out"><div class="hint">粘上草稿与事实，点「查一遍」。</div></div>
+  </section>
+</main>
+
+<script>
+const ABSOLUTE = ["100%","最好","第一","绝对","永不","终生","国家级","guaranteed","never","always","perfect","best seller","bestseller","#1","no.1","number one","top rated","cheapest","free shipping","on sale","hot deal","fda approved","limited time","order now","today only"];
+const CERT = ["certified","certificate","fda","ce mark","ul listed","认证","证书","ce"];
+const MATERIAL = ["cotton","wool","polyester","leather","silk","bamboo","linen","steel","stainless","aluminum","silicone","wood","glass","ceramic","paper","organic","棉","羊毛","不锈钢","纯棉","纤维"];
+const PROMO = ["sale","discount","deal","free","促销","特价","包邮"];
+const NUM = /\d+(?:\.\d+)?\s*(?:ml|l|g|kg|w|v|mah|h|cm|mm|inch|in|oz|lb|pcs|片|件|小时|分钟|卷|层)?/gi;
+
+function parseFacts(text) {
+  const out = [];
+  text.split("\n").forEach(line => {
+    const t = line.trim();
+    if (!t) return;
+    const m = t.match(/^(.+?)\s*[=：:]\s*(.+)$/);
+    if (m) out.push({ item: m[1].trim(), value: m[2].trim(), expired: /过期|失效/.test(m[2]) });
+    else out.push({ item: t, value: "", expired: false });
+  });
+  return out;
+}
+
+function esc(s) { return s.replace(/[&<>]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c])); }
+
+function check() {
+  const title = document.getElementById("title").value.trim();
+  const bullets = document.getElementById("bullets").value.split(/\n|\|/).map(s => s.trim()).filter(Boolean);
+  const facts = parseFacts(document.getElementById("facts").value);
+  const certs = document.getElementById("certs").value.split("\n").map(s => s.trim()).filter(Boolean);
+  const body = [title, ...bullets].join(" ").toLowerCase();
+  const cards = [];
+  let human = 0;
+
+  if (!title && bullets.length === 0) {
+    document.getElementById("out").innerHTML = '<div class="hint">还没填内容。</div>';
+    document.getElementById("stat").textContent = "";
+    return;
+  }
+
+  // R-02 绝对化
+  ABSOLUTE.forEach(w => {
+    if (body.includes(w.toLowerCase())) {
+      const isMaterial = MATERIAL.some(m => body.includes((w + " " + m).toLowerCase()));
+      if (w === "100%" && isMaterial) return;
+      cards.push({ level: "bad", rule: "R-02", title: `绝对化用语：${w}`,
+        why: "平台会判违规宣称。成分说明（如 100% cotton）不算，这里已排除。",
+        fix: `删掉「${w}」，或改成有出处的具体说法，例如「实测 12 小时保冷」。` });
+    }
+  });
+
+  // R-03 认证
+  const hasValidCert = certs.some(c => !/过期|失效/.test(c));
+  if (CERT.some(c => body.includes(c)) && !hasValidCert) {
+    const hit = CERT.find(c => body.includes(c));
+    cards.push({ level: "bad", rule: "R-03", title: `认证类宣称缺凭证：${hit}`,
+      why: "说了认证/CE/FDA，但认证栏没有有效记录。",
+      fix: "有证书就填进认证栏（写有效期）；没有就删掉认证字样。" });
+  }
+
+  // R-01 数值无事实
+  // 先去掉件号（HB-23、SKU-001），否则件号里的数字会被当成宣称值
+  const bodyNoSku = body.replace(/[a-z]+[-_]?\d+[a-z0-9-]*/g, " ");
+  const factText = facts.map(f => (f.item + " " + f.value).toLowerCase()).join(" ");
+  const seen = new Set();
+  const factNums = new Set((factText.match(/\d+(?:\.\d+)?/g) || []));
+  (bodyNoSku.match(NUM) || []).forEach(raw => {
+    const n = raw.trim().toLowerCase();
+    const core = (n.match(/\d+(?:\.\d+)?/) || [""])[0];
+    if (!core) return;
+    if (seen.has(core)) return;
+    seen.add(core);
+    // 100%（或 100% 被 R-02 抓过）不重复报；数字本身在事实里就不报
+    if (core === "100" && /100\s*%/.test(body)) return;
+    if (!factNums.has(core) && !factText.replace(/\s/g, "").includes(n.replace(/\s/g, ""))) {
+      cards.push({ level: "warn", rule: "R-01", title: `数字没有对应事实：${n}`,
+        why: "草稿里的数字在事实里找不到同一项。",
+        fix: `把「${n}」对应的规格写成「事实项 = ${n}」；查不到就删掉这个数字。` });
+    }
+  });
+
+  // R-04 过期事实
+  facts.filter(f => f.expired).forEach(f => {
+    cards.push({ level: "bad", rule: "R-04", title: `引用了过期事实：${f.item}`,
+      why: "事实标了过期/失效。",
+      fix: "换最新规格，或删掉这句。" });
+  });
+
+  // R-05 标题
+  if (title) {
+    if (title.length < 10) cards.push({ level: "warn", rule: "R-05", title: "标题过短",
+      why: `现在 ${title.length} 字符，搜索权重低。`, fix: "补品类词与核心规格，别堆关键词。" });
+    const latin = (title.match(/[A-Za-z]/g) || []).length;
+    if (latin >= 8 && !/[a-z]/.test(title)) cards.push({ level: "warn", rule: "R-05", title: "标题全大写",
+      why: "平台风格要求，全大写会被降权。", fix: "改成首字母大写。" });
+    PROMO.forEach(w => { if (title.toLowerCase().includes(w)) cards.push({ level: "warn", rule: "R-05", title: `标题含促销词：${w}`,
+      why: "标题不许带促销语。", fix: `把「${w}」删掉，促销信息放 A+ 或活动页。` }); });
+  }
+
+  // R-06 不可判
+  if (facts.length === 0) { human++; cards.push({ level: "warn", rule: "R-06", title: "没有事实表，判不了",
+    why: "所有数值与认证都无从核对。", fix: "至少填三条事实（规格、尺寸、材质），再查一次。" }); }
+  if (bullets.length > 0 && bullets.length < 5) { cards.push({ level: "warn", rule: "R-06", title: `五点只有 ${bullets.length} 条`,
+    why: "少于 5 条，平台展示位浪费。", fix: "补齐到 5 条，每条一个卖点。" }); }
+
+  // 输出
+  const bad = cards.filter(c => c.level === "bad").length;
+  const warn = cards.filter(c => c.level === "warn").length;
+  document.getElementById("stat").textContent =
+    bad + warn === 0 ? "0 条问题" : `硬问题 ${bad} · 需确认 ${warn}`;
+
+  if (cards.length === 0) {
+    document.getElementById("out").innerHTML =
+      '<div class="card ok"><span class="tag ok">通过</span><b>6 条规则没抓到问题。</b>' +
+      '<div class="why">这只代表规则没抓到，不代表平台一定过。发布前仍要人看一眼。</div></div>';
+    return;
+  }
+
+  const order = { bad: 0, warn: 1 };
+  cards.sort((a, b) => order[a.level] - order[b.level]);
+  document.getElementById("out").innerHTML = cards.map(c => `
+    <div class="card ${c.level}">
+      <span class="tag ${c.level}">${c.rule}</span><b>${esc(c.title)}</b>
+      <div class="why">${esc(c.why)}</div>
+      <div class="fix"><b>怎么改：</b>${esc(c.fix)}</div>
+    </div>`).join("") +
+    `<div class="hint">检出 ${cards.length} 条。改完再查一次；R-06 直接找人，不要猜。</div>`;
+}
+
+document.getElementById("run").onclick = check;
+document.getElementById("demo").onclick = () => {
+  document.getElementById("title").value = "HB-23 抽取式厨房纸 12 卷装 家庭装";
+  document.getElementById("bullets").value = "5 层加厚|100% 原生木浆|承重 10 kg|永不掉屑|免安装";
+  document.getElementById("facts").value = "层数 = 5\n材质 = 原生木浆\n承重 = 10 kg";
+  document.getElementById("certs").value = "";
+  check();
+};
+document.getElementById("clear").onclick = () => {
+  ["title","bullets","facts","certs"].forEach(id => document.getElementById(id).value = "");
+  document.getElementById("out").innerHTML = '<div class="hint">粘上草稿与事实，点「查一遍」。</div>';
+  document.getElementById("stat").textContent = "";
+};
+</script>
+</body>
+</html>
