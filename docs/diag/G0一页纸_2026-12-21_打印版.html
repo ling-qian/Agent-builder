@@ -7,16 +7,16 @@
   @page { size: A4 portrait; margin: 12mm 11mm; }
   * { box-sizing: border-box; }
   body { font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
-         font-size: 9.6pt; line-height: 1.45; color: #111; margin: 0; }
+         font-size: 9.1pt; line-height: 1.38; color: #111; margin: 0; }
   .page { page-break-after: always; }
   .page:last-child { page-break-after: auto; }
   h1 { font-size: 15pt; margin: 0 0 1mm; }
-  h2 { font-size: 10.6pt; margin: 4mm 0 1.6mm; border-left: 3px solid #111; padding-left: 2mm; }
+  h2 { font-size: 10.2pt; margin: 2.6mm 0 1.2mm; border-left: 3px solid #111; padding-left: 2mm; }
   .meta { font-size: 8.8pt; color: #333; margin-bottom: 2mm; }
-  .verdict { border: 1.2pt solid #111; padding: 2.4mm 3mm; margin: 2mm 0 3mm; font-size: 10pt; }
+  .verdict { border: 1.2pt solid #111; padding: 1.8mm 2.6mm; margin: 1.6mm 0 2mm; font-size: 9.6pt; }
   .verdict b { display: block; margin-bottom: 1mm; }
-  table { width: 100%; border-collapse: collapse; font-size: 8.8pt; }
-  th, td { border: 0.6pt solid #444; padding: 1.1mm 1.4mm; vertical-align: top; }
+  table { width: 100%; border-collapse: collapse; font-size: 8.4pt; }
+  th, td { border: 0.6pt solid #444; padding: 0.8mm 1.2mm; vertical-align: top; }
   th { background: #f0f0f0; font-weight: 600; }
   td.c { text-align: center; }
   ol, ul { margin: 1mm 0 0; padding-left: 5mm; }
@@ -43,8 +43,22 @@
 
   <div class="verdict">
     <b>一句话结论</b>
-    流程已跑通，数字还不能用。建议 G0 只批「范围与流程」，不批提效结论；
-    降幅等真数据与现场（或自记）耗时到位后，在 G1 判。
+    脚本与口径能跑通，数字还不能用。建议 G0 只批「范围与流程」，不批提效结论；
+    降幅等真数据与自记耗时到位后，在 G1 判。
+    <div style="font-size:8.8pt;margin-top:1.4mm">跑通的是沙盘与公开样本；<b>人机流程没在真数据上跑过</b>（12-14 一线与主管未到场）。</div>
+  </div>
+
+  <h2>现在停在哪一级（12-21 当天按实际对号）</h2>
+  <table>
+    <tr><th style="width:26%">12-20 时的级别</th><th style="width:37%">G0 能批</th><th>不能批</th></tr>
+    <tr><td><b>L3 演练（现在）</b></td><td>范围、流程、不做什么清单</td><td>任何降幅、任何耗时基线</td></tr>
+    <tr><td>L2 导出</td><td>上表 + 基线标「上限值」</td><td>单件内部拆分（M1/M2）</td></tr>
+    <tr><td>L1 自记时间戳</td><td>上表 + 基线「有条件可信」</td><td>隐性规则与卡点的完整观察</td></tr>
+    <tr><td>L0 现场</td><td>上表 + 基线可信 + 卡点观察</td><td>降幅（只能由试点期同口径复算回答）</td></tr>
+  </table>
+  <div style="font-size:8.4pt;color:#333;margin-top:1mm">
+    升一级的最小动作，都不用开会：L3→L2 要一次导出；L2→L1 要一线开始记四列；L1→L0 要人到场 1 小时。
+    <b>无论哪级，12-21 都不批「提效 40%」这类判断。</b>
   </div>
 
   <h2>一、每个数是什么性质</h2>
@@ -65,7 +79,7 @@
   <h2>二、这批数能说明什么</h2>
   <ol>
     <li>口径能落地：分子分母逐字段定义，两套数据都能算出主指标。</li>
-    <li>复算能独立：换一套算法得同一数，沙盘差异 0.0049%。</li>
+    <li>复算能独立：换一套算法得同一数，主指标差异 0.0049%、事实错误率差异 0.0060%（门槛 5%）。</li>
     <li>规则够用：91.0% 的同行文案能过 4 条规则，说明规则不苛刻。</li>
     <li>选型方向站得住：驳回集中在数值与词表，规则先行的判断没被推翻。</li>
   </ol>
@@ -94,14 +108,14 @@
         <td>当场定；无现场时改走自记时间戳（十题问卷 + 登记四列），不再等会议</td></tr>
   </table>
 
-  <p style="margin:2mm 0 0"><b>KPI 已在 12-14 代决</b>：<b>B，返工工时占比，权重 5%，2027-01-01 生效</b>（试点期只记不计分）。
-  不加，试点期降幅无法归因，G1 只能判「测不出」。<b>请当场复核</b>：☐ 认可　☐ 改 10%　☐ 改为不改考核表。</p>
+  <p style="margin:2mm 0 0"><b>12-14 AIP 暂按 B 代决（老板未选）</b>：<b>B，返工工时占比，权重 5%，2027-01-01 生效</b>（试点期只记不计分）。
+  不加，试点期降幅无法归因，G1 只能判「测不出」。<b>请当场复核，复核前不算数</b>：☐ 认可　☐ 改 10%　☐ 改为不改考核表。</p>
 
   <h2>四、签字（代签要写明代签与授权）</h2>
   <table class="sig">
     <tr><th style="width:16%">角色</th><th style="width:40%">签什么</th><th style="width:26%">代号</th><th>日期</th></tr>
     <tr><td>OPS</td><td>六项基线口径复核（12-13 已代签，本人未确认）</td><td></td><td></td></tr>
-    <tr><td>老板</td><td>批准范围与「不判降幅」；KPI 复核（已代决 B / 5% / 01-01）</td><td></td><td></td></tr>
+    <tr><td>老板</td><td>批准范围与「不判降幅」；KPI 复核（代决 B / 5% / 01-01，待本人复核）</td><td></td><td></td></tr>
     <tr><td>AIP</td><td>流程与口径对本页负责</td><td>AIP</td><td>2026-12-13</td></tr>
   </table>
 
