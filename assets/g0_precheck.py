@@ -101,11 +101,36 @@ def main():
                 print("     " + line)
         red += 1
 
-    print("\n== 四、门结论只能写哪一条 ==")
+    print("\n== 四、口径一致性（降幅到底相对谁判）==")
+    # 12-15 基线改用外部参照后，旧说法若还留着，会上会自相矛盾
+    CONSIST = [
+        ("docs/diag/G0结论一页纸_2026-12-21_v0.1.md", ["外部参照"]),
+        ("docs/diag/G0一页纸_2026-12-21_打印版.html", ["外部参照"]),
+        ("docs/diag/G1判定表_2027-01-19_模板.md", ["外部参照"]),
+        ("docs/decisions/G0纪要_2026-12-21_模板.md", ["外部参照"]),
+    ]
+    STALE = ("不能进 G1 的降幅", "基线口径未定前不判", "26.1 分/件")
+    for rel, need in CONSIST:
+        p = Path(rel)
+        if not p.is_file():
+            print(f"[红] 缺文件：{rel}")
+            red += 1
+            continue
+        txt = p.read_text(encoding="utf-8", errors="ignore")
+        miss = [w for w in need if w not in txt]
+        old = [w for w in STALE if w in txt]
+        if miss or old:
+            print(f"[红] {rel}：" + (f"缺关键词 {'、'.join(miss)}；" if miss else "")
+                  + (f"还留着旧说法 {'、'.join(old)}" if old else ""))
+            red += 1
+        else:
+            print(f"[绿] {rel}：写法一致（降幅相对外部参照）")
+
+    print("\n== 五、门结论只能写哪一条 ==")
     if red:
         print("[结论] 有红灯：G0 写成「有条件通过（条件：真数据到位后重报基线）」或不通过。不许写「通过」。")
         print("       可批：范围、流程、目标值（目标以外部参照 40 → ≤24 分/件 计）；不批：降幅。")
-        print("       一页纸与纪要里的「不判降幅」一句必须保留。")
+        print("       降幅口径三处必须一致：G0 不批降幅；G1 判相对外部参照 40 分/件。")
     else:
         print("[结论] 材料与数据都到：可按一页纸 §二 报数，G0 可批范围与流程 + 基线。")
         print("       降幅仍不在 G0 判，留给 G1（2027-01-19）。")
