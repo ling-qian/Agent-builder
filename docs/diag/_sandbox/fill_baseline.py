@@ -119,8 +119,11 @@ def load(path):
             "是否合格": ok,
             "返工次数": int(rework),
             "备注": pick(r, ALIAS["备注"]),
-            "抽查宣称数": int(num(pick(r, ALIAS["抽查宣称数"]), 0.0) or 0),
-            "错误放行数": int(num(pick(r, ALIAS["错误放行数"]), 0.0) or 0),
+            # 未取到就留 None（空单元格），不写 0：写 0 等于说「零错误」
+            "抽查宣称数": int(num(pick(r, ALIAS["抽查宣称数"]), 0.0))
+                           if pick(r, ALIAS["抽查宣称数"]) else None,
+            "错误放行数": int(num(pick(r, ALIAS["错误放行数"]), 0.0))
+                          if pick(r, ALIAS["错误放行数"]) else None,
         })
     seen, dup = set(), []
     for rc in recs:
@@ -142,8 +145,8 @@ def stats(recs):
         "N6 等待合计": round(sum(r["等待分钟"] for r in recs), 1),
         "N7 返工件数": sum(1 for r in recs if r["返工次数"] > 0),
         "N8 返工总次数": sum(r["返工次数"] for r in recs),
-        "N9 抽查宣称数": sum(r["抽查宣称数"] for r in recs),
-        "N10 错误放行数": sum(r["错误放行数"] for r in recs),
+        "N9 抽查宣称数": sum(r["抽查宣称数"] or 0 for r in recs),
+        "N10 错误放行数": sum(r["错误放行数"] or 0 for r in recs),
     }
     stat["N11 事实错误率"] = (round(stat["N10 错误放行数"] / stat["N9 抽查宣称数"], 4)
                           if stat["N9 抽查宣称数"] else "")

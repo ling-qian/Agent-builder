@@ -66,9 +66,9 @@ def main():
     for i, r in enumerate(rows, 2):
         sid = first(r, "件号", "SKU", "sku")
         cat = first(r, "品类", "品类/类型")
-        t0 = parse_time(first(r, "开始时间", "开始"))
-        t1 = parse_time(first(r, "初稿保存时间", "初稿保存"))
-        t2 = parse_time(first(r, "提交审核时间", "提交审核"))
+        t0 = parse_time(first(r, "开始时间", "开始时刻", "开始"))
+        t1 = parse_time(first(r, "初稿保存时间", "初稿保存时刻", "初稿保存"))
+        t2 = parse_time(first(r, "提交审核时间", "提交审核时刻", "提交审核"))
         if not (sid and t0 and t1 and t2):
             bad.append((i, sid, "时间不全（开始 / 初稿 / 提交 三个都要）"))
             continue
@@ -76,7 +76,7 @@ def main():
             bad.append((i, sid, "时刻顺序不对（开始 ≤ 初稿 ≤ 提交）"))
             continue
 
-        wait = first(r, "等他人分钟", "等他人")
+        wait = first(r, "等他人分钟", "等他人", "等他人（分钟）")
         wait = float(wait) if wait.replace(".", "", 1).isdigit() else 0.0
 
         m1 = (t1 - t0).total_seconds() / 60

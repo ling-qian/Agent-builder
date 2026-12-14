@@ -12,9 +12,12 @@ OPS 导出的列名不会和我们一致，这份脚本负责「认列名、合�
 
 输入支持 .csv / .xlsx（xlsx 要 openpyxl，本机在 /tmp/xlsxenv/bin/python）。
 
-输出的列（就是 fill_baseline.py 要的那 11 列）：
+输出的列（fill_baseline.py 要的那 11 列 + 「类型」备查）：
     件号, 处理人, 开始时间, 验收通过时间, 人工分钟, 等待分钟, 是否合格, 返工次数,
-    备注, 抽查宣称数, 错误放行数
+    类型, 备注, 抽查宣称数, 错误放行数
+
+可选列（有就取，没就报一笔，不算错）：类型、抽查宣称数、错误放行数、再提交时间。
+抽查数未取到时输出留空，不写 0（写 0 等于说「零错误」）。
 
 三个硬规矩：
 1. 「人工分钟」只用导出里的 创建时间 → 关闭时间，**是上限值**（含排队），备注里写明。
@@ -37,13 +40,20 @@ ALIAS = {
     "处理人": ("处理人", "负责人", "运营", "sku负责人", "上架人"),
     "创建时间": ("创建时间", "建立时间", "createdat", "建档时间", "开始时间"),
     "提交时间": ("提交时间", "提交审核时间", "送审时间", "submittedat"),
-    "关闭时间": ("关闭时间", "完结时间", "审核完成时间", "验收时间", "结束时间", "closedat"),
+    "关闭时间": ("关闭时间", "完结时间", "审核完成时间", "审核通过时间", "验收时间", "结束时间", "完成时间", "closedat"),
     "是否合格": ("是否合格", "合格", "审核结果", "结果", "通过状态"),
     "品类": ("品类", "类目", "category"),
+    "类型": ("类型", "上架类型", "款式类型", "款式", "业务类型", "type"),
+    "抽查宣称数": ("抽查宣称数", "宣称数", "抽查数", "抽检数", "抽查宣称条数"),
+    "错误放行数": ("错误放行数", "错误数", "误放数", "错误条数"),
+    "再提交时间": ("再提交时间", "重新提交时间", "再次提交时间", "resubmittedat"),
     "退回时间": ("退回时间", "驳回时间", "退回日期", "驳回日期", "rejectedat"),
     "退回原因": ("退回原因", "驳回原因", "原因", "原因码", "reason"),
     "退回人": ("退回人", "驳回人", "审核人", "reviewer"),
 }
+# 有则取、无则不报错的列（`_real/README.md` §二 里叫「更好」「按实际」的那几个）
+MAIN_OPT = ("类型", "抽查宣称数", "错误放行数")
+REWORK_OPT = ("再提交时间",)
 TIMES = ("%Y-%m-%d %H:%M:%S", "%Y-%m-%d %H:%M", "%Y/%m/%d %H:%M:%S",
          "%Y/%m/%d %H:%M", "%Y-%m-%d", "%Y/%m/%d")
 OK_YES = ("是", "合格", "通过", "pass", "ok", "y", "1")
@@ -137,11 +147,24 @@ def main():
     r_map, r_bad = map_columns(r_head, ("件号", "退回时间", "退回原因", "退回人"), "返工明细")
     problems = m_bad + r_bad
 
+    # 可选列：有就取，没就记一笔，不算错
+    m_opt, m_opt_miss = map_columns(m_head, MAIN_OPT, "主表")
+    r_opt, r_opt_miss = map_columns(r_head, REWORK_OPT, "返工明细")
+    m_map.update({k: v for k, v in m_opt.items() if k not in m_map})
+    r_map.update({k: v for k, v in r_opt.items() if k not in r_map})
+    missing_opt = [p.split("：缺「")[1].split("」")[0] for p in m_opt_miss + r_opt_miss]
+
     print("== 认到的列 ==")
     for f, c in list(m_map.items()):
         print(f"  主表    {f:<6} ← {c}")
     for f, c in list(r_map.items()):
         print(f"  返工明细 {f:<6} ← {c}")
+
+    if missing_opt:
+        print("\n== 可选列未取到（不算错）==")
+        print("  " + "、".join(missing_opt))
+        if "抽查宣称数" in missing_opt or "错误放行数" in missing_opt:
+            print("  注：抽查两列未取到时，基线表 K/L 留空，N11 事实错误率写「测不到」，不当 0。")
 
     if problems:
         print("\n== 缺列 / 有歧义 ==")
@@ -185,6 +208,11 @@ def main():
             continue
         mins = round((t1 - t0).total_seconds() / 60, 1)
         cnt = len(rework.get(sid, []))
+        note = "系统导出；人工分钟=创建→关闭上限值（含排队，未扣等待）"
+        claim = get(r, m_map, "抽查宣称数")
+        wrong = get(r, m_map, "错误放行数")
+        if not claim and not wrong:
+            note += "；抽查数未取到"
         out.append({
             "件号": sid,
             "处理人": get(r, m_map, "处理人"),
@@ -194,9 +222,10 @@ def main():
             "等待分钟": 0,
             "是否合格": ok,
             "返工次数": cnt,
-            "备注": "系统导出；人工分钟=创建→关闭上限值（含排队，未扣等待）",
-            "抽查宣称数": 0,
-            "错误放行数": 0,
+            "类型": get(r, m_map, "类型"),
+            "备注": note,
+            "抽查宣称数": claim,
+            "错误放行数": wrong,
         })
         used += 1
 
@@ -212,9 +241,12 @@ def main():
     print(f"\n== 结果 == 主表 {len(m_rows)} 行 → 可用 {used} 行；返工明细 {len(r_rows)} 行，"
           f"涉及 {len(rework)} 个件号")
     print("   人工分钟是上限值（创建→关闭，含排队）。要拆 M1/M2 得靠自记四列，导出拆不出来。")
-    hot = sorted(out, key=lambda x: -x["返工次数"])[:5]
-    shown = "，".join("%s 退 %d 次" % (x["件号"], x["返工次数"]) for x in hot)
-    print("   返工最多：" + shown)
+    hot = sorted((x for x in out if x["返工次数"] > 0),
+                 key=lambda x: -x["返工次数"])[:5]
+    if hot:
+        print("   返工最多：" + "，".join("%s 退 %d 次" % (x["件号"], x["返工次数"]) for x in hot))
+    else:
+        print("   返工最多：无（主表件号在返工明细里一条也没出现）")
 
     if a.dry or not a.out:
         print("\n未写文件。")
