@@ -71,6 +71,27 @@ def read_rows(path):
             for row in it]
 
 
+def minutes_between(t0, t1):
+    """两个时刻相差多少分钟；任一为空或格式不认就返回 None。"""
+    fmts = ("%Y-%m-%d %H:%M:%S", "%Y-%m-%d %H:%M", "%Y/%m/%d %H:%M:%S",
+            "%Y/%m/%d %H:%M", "%Y-%m-%d", "%Y/%m/%d")
+    import datetime as _dt
+
+    def _p(s):
+        s = (s or "").strip()
+        for f in fmts:
+            try:
+                return _dt.datetime.strptime(s, f)
+            except ValueError:
+                continue
+        return None
+
+    a, b = _p(t0), _p(t1)
+    if not a or not b:
+        return None
+    return (b - a).total_seconds() / 60
+
+
 def require(rows, cols, fname):
     if rows and all(c in rows[0] for c in cols):
         return
@@ -263,6 +284,21 @@ def main():
     print(f"　掐表：{clock_f.name if clock_f else '（无）'}\n")
 
     a = read_rows(main_f)
+
+    # OPS 直接导出没有「人工分钟F」：有开始/关闭时间就推，并标明这是上限值。
+    # 不自作主张：两个时间都缺才报缺列。
+    if a and "人工分钟F" not in a[0]:
+        t0c = next((c for c in ("开始时间", "创建时间") if c in a[0]), None)
+        t1c = next((c for c in ("关闭时间", "验收时间", "审核完成时间") if c in a[0]), None)
+        if t0c and t1c:
+            bad = 0
+            for r in a:
+                m = minutes_between(r.get(t0c, ""), r.get(t1c, ""))
+                r["人工分钟F"] = "" if m is None else f"{m:.1f}"
+                bad += m is None
+            print(f"注：人工分钟F 由「{t0c}→{t1c}」推得（上限值，含排队）。"
+                  + (f"　推不出 {bad} 行，已留空。" if bad else ""))
+
     require(a, ["件号", "品类", "是否合格", "人工分钟F"], main_f.name)
     for r in a:
         r["是否合格"] = r["是否合格"].strip()

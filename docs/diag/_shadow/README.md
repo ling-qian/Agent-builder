@@ -56,11 +56,16 @@
 PY=/Users/tom/.workbuddy/binaries/python/versions/3.13.12/bin/python3
 $PY assets/listingguard_min.py 当天件.csv --facts 事实.csv --json > /tmp/check.json
 $PY docs/diag/_shadow/prefill_records.py --check /tmp/check.json \
-    --out docs/diag/_shadow/影子模式记录_2026-12-22.csv
+    --meta 人填列.csv --out docs/diag/_shadow/影子模式记录_2026-12-22.csv
 ```
 
 它只填规则能算的：件号、命中条数、未授权动作（无）、R-06 备注。
 **草稿档、人工分钟、真问题数必须人填**，脚本不猜。
+
+> **12-15 实测踩到一个坑：不给 `--facts` 时，每一件都是 R-06。**
+> 20 件全不可判 → `tally.py` 直接判「停：数据缺失 >5」。这不是规则坏了，是缺事实源。
+> 每个件号当天必须带一份事实表（一件最少三条：层数、承重、材质之类）。
+> 两种跑法的实测结果：无事实表 = 可判 0 / 20；带事实表 = 可判 20 / 20、命中 8 条、准确率算出 100%、判定出「进正式试点」。
 
 「命中条数/真问题」写成 `N/?`：`?` 是留给人的。没填完时 `tally.py` 不算准确率，也不给判定（会报「未填全」）。
 R-06 的件按规矩写 `0/0`，若它同时有别的命中，备注会写「另有 N 条其他命中」——不丢信息，也不把它算进采纳率。
