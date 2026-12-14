@@ -37,6 +37,7 @@ ABSOLUTE = [
     "best seller", "bestseller", "best-selling", "#1", "no.1", "number one",
     "100%", "guaranteed", "never", "always", "perfect", "top rated",
     "cheapest", "free shipping", "on sale", "hot deal", "fda approved",
+    "limited time", "order now", "today only",
     "最好", "第一", "绝对", "100%",
 ]
 

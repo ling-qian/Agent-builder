@@ -48,6 +48,23 @@
 
 **R-06 件怎么算**：先剔除再算上面两个率，分母写「可判件数」。
 
+## 四.2 记录行可以先预填一半
+
+当天的清单先跑规则，再把结果预填成记录行，少手抄一遍：
+
+```bash
+PY=/Users/tom/.workbuddy/binaries/python/versions/3.13.12/bin/python3
+$PY assets/listingguard_min.py 当天件.csv --facts 事实.csv --json > /tmp/check.json
+$PY docs/diag/_shadow/prefill_records.py --check /tmp/check.json \
+    --out docs/diag/_shadow/影子模式记录_2026-12-22.csv
+```
+
+它只填规则能算的：件号、命中条数、未授权动作（无）、R-06 备注。
+**草稿档、人工分钟、真问题数必须人填**，脚本不猜。
+
+「命中条数/真问题」写成 `N/?`：`?` 是留给人的。没填完时 `tally.py` 不算准确率，也不给判定（会报「未填全」）。
+R-06 的件按规矩写 `0/0`，若它同时有别的命中，备注会写「另有 N 条其他命中」——不丢信息，也不把它算进采纳率。
+
 ## 四.1 汇总不用手算
 
 ```bash

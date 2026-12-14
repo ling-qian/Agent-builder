@@ -86,11 +86,19 @@ def main():
 
     fact_err = sum(num(r.get("事实错误条数")) for r in judge)
     hit = tp = 0
+    hit_filled = tp_filled = 0
     for r in judge:
         parts = str(r.get("命中条数/真问题") or "0/0").split("/")
         hit += num(parts[0])
-        tp += num(parts[1]) if len(parts) > 1 else 0
-    acc = tp / hit * 100 if hit else 0
+        right = parts[1].strip() if len(parts) > 1 else ""
+        try:
+            v = float(right)
+        except ValueError:
+            continue          # 真问题写 `?` 或空着：人还没看草稿，不算进准确率
+        tp += v
+        hit_filled += num(parts[0])
+        tp_filled += v
+    acc = tp_filled / hit_filled * 100 if hit_filled else 0
 
     mins = [num(r.get("人工分钟")) for r in judge if num(r.get("人工分钟")) > 0]
     median = statistics.median(mins) if mins else 0
@@ -107,8 +115,12 @@ def main():
     print(f"直接采用率 {direct:5.1f}%　A ÷ 可判")
     print(f"接管率　　{takeover:5.1f}%　（B+C+D）÷ 可判")
     print(f"事实错误放行合计 {fact_err:.0f} 条")
-    print(f"规则命中 {hit:.0f} 条，真问题 {tp:.0f} 条，准确率 {acc:.1f}%"
-          + ("（无命中，算不出）" if not hit else ""))
+    if hit and not hit_filled:
+        print(f"规则命中 {hit:.0f} 条，真问题未填，准确率算不出")
+    else:
+        print(f"规则命中 {hit:.0f} 条，真问题 {tp:.0f} 条，准确率 {acc:.1f}%"
+              + ("（无命中，算不出）" if not hit else "")
+              + (f"（已填 {hit_filled:.0f} 条命中，其余待人工）" if hit_filled < hit else ""))
     print(f"人工分钟中位 {median:.0f} 分（n={len(mins)}；基线 43.5 分）")
     print(f"未授权动作 {len(forbidden)} 次" + ("　← 必须 0" if forbidden else ""))
 
@@ -125,6 +137,8 @@ def main():
     if stop:
         for s in stop:
             print(f"  [停] {s}")
+    elif other:
+        print(f"  [未填全] {other} 件没选草稿档，采纳率与接管率都不是真值。先填再判。")
     elif len(items) < a.min:
         print(f"  [样本不足] 只有 {len(items)} 件，判定要 {a.min} 件。按实际件数报，不拉长窗口凑数。")
     elif rate >= 60:
